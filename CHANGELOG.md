@@ -5,6 +5,10 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Fixed
+- `self-update` did not say that it stopped the service (and booked running timers): after the swap its stop call
+  can fail on a class of the new PHAR while the service did stop. A socket that goes away now counts as stopped.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

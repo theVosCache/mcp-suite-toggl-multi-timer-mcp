@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Update;
 
+use Illuminate\Support\Sleep;
 use TheVosCache\McpSuite\Common\Update\AfterUpdate;
 use TheVosCache\McpSuite\Service\Client\ServiceClient;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
@@ -22,11 +23,16 @@ final class StopServiceAfterUpdate implements AfterUpdate
 
     private int $running = 0;
 
+    private string $socketPath = '';
+
     public function __construct(private readonly ServiceDefinition $definition) {}
 
     public function prepare(): void
     {
-        if (! file_exists($this->definition->socketPath())) {
+        $this->socketPath = $this->definition->socketPath();
+        // Loaded now: after the swap, only classes that are already loaded may be used.
+        class_exists(Sleep::class);
+        if (! file_exists($this->socketPath)) {
             return;
         }
         try {
@@ -48,7 +54,13 @@ final class StopServiceAfterUpdate implements AfterUpdate
             $this->client->call('service.stop', [], 30.0);
             $this->stopped = true;
         } catch (Throwable) {
-            // It stops when it next fails to load a class from the replaced PHAR.
+            // After the swap the call can fail on a class the new PHAR holds, while the service did stop. The socket
+            // going away says so (only built-in functions and classes loaded before the swap).
+            $deadline = microtime(true) + 15.0;
+            while (file_exists($this->socketPath) && microtime(true) < $deadline) {
+                Sleep::usleep(100_000);
+            }
+            $this->stopped = ! file_exists($this->socketPath);
         }
     }
 
