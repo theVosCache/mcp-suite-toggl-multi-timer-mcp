@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c483bd7ceba87683304cd4f3a314f8cb",
+    "content-hash": "15445a24a893df1abdae2a9598c63164",
     "packages": [
         {
             "name": "brick/math",
@@ -7972,16 +7972,16 @@
         },
         {
             "name": "thevoscache/mcp-suite-service",
-            "version": "0.1.1",
+            "version": "0.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/theVosCache/mcp-suite-package-service.git",
-                "reference": "f752567a2638338dbc113f8f2dcc91d3579bb4a3"
+                "reference": "d2cb197c2d2762953774b49e0ae66f620bfa285b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theVosCache/mcp-suite-package-service/zipball/f752567a2638338dbc113f8f2dcc91d3579bb4a3",
-                "reference": "f752567a2638338dbc113f8f2dcc91d3579bb4a3",
+                "url": "https://api.github.com/repos/theVosCache/mcp-suite-package-service/zipball/d2cb197c2d2762953774b49e0ae66f620bfa285b",
+                "reference": "d2cb197c2d2762953774b49e0ae66f620bfa285b",
                 "shasum": ""
             },
             "require": {
@@ -8020,10 +8020,10 @@
             ],
             "description": "The base backend service of an mcp-suite tool: one process per user that owns the data, a Unix socket, and the API standard every client of the tool uses.",
             "support": {
-                "source": "https://github.com/theVosCache/mcp-suite-package-service/tree/0.1.1",
+                "source": "https://github.com/theVosCache/mcp-suite-package-service/tree/0.1.2",
                 "issues": "https://github.com/theVosCache/mcp-suite-package-service/issues"
             },
-            "time": "2026-12-16T19:02:23+00:00"
+            "time": "2026-12-16T19:40:18+00:00"
         },
         {
             "name": "thevoscache/mcp-suite-tui",
@@ -11876,8 +11876,8 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.3",
-        "ext-sodium": "*",
-        "ext-pdo_sqlite": "*"
+        "ext-pdo_sqlite": "*",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "platform-overrides": {

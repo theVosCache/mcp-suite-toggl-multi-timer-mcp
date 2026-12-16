@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Booking\Bookers;
 use App\Database\Database;
 use App\Database\Schema;
 use App\Support\ServiceLog;
+use App\Timers\TimerKeeper;
+use App\Workspaces\Workspace;
 use App\Workspaces\Workspaces;
 use TheVosCache\McpSuite\Common\Secrets\SecretStore;
+use TheVosCache\McpSuite\Service\Server\Call;
+use TheVosCache\McpSuite\Service\Server\ServiceError;
 
 /**
  * What the service holds: the home, the database (opened when the service boots), the secret store and the log.
@@ -25,6 +30,7 @@ final class ServiceState
         public readonly string $home,
         public readonly SecretStore $secrets,
         public readonly ServiceLog $log,
+        public readonly Bookers $bookers = new Bookers,
     ) {}
 
     public function databasePath(): string
@@ -47,11 +53,30 @@ final class ServiceState
         return new Workspaces($this->db());
     }
 
-    /** How many timers run in a workspace (none before phase 3 adds timers). */
+    public function keeper(): TimerKeeper
+    {
+        return new TimerKeeper($this->db(), $this->workspaces(), $this->bookers);
+    }
+
+    /** How many timers run in a workspace. */
     public function runningCount(string $slug): int
     {
-        return in_array('timers', $this->db()->tables(), true)
-            ? (int) $this->db()->value('SELECT COUNT(*) FROM timers WHERE workspace = ? AND stopped_at IS NULL', [$slug])
-            : 0;
+        return (int) $this->db()->value('SELECT COUNT(*) FROM timers WHERE workspace = ? AND stopped_at IS NULL', [$slug]);
+    }
+
+    /**
+     * The workspace a call names in `workspace`; no_workspace when it names none or one that does not exist.
+     */
+    public function workspaceOf(Call $call): Workspace
+    {
+        $slug = $call->params['workspace'] ?? null;
+        $known = array_map(fn (Workspace $workspace): string => $workspace->slug, $this->workspaces()->all());
+        $list = $known === [] ? 'There are no workspaces yet: the user adds one.' : 'The workspaces: '.implode(', ', $known).'.';
+        if (! is_string($slug) || trim($slug) === '') {
+            throw new ServiceError('no_workspace', "{$call->method} needs a workspace. {$list}", ['workspaces' => $known]);
+        }
+
+        return $this->workspaces()->find(trim($slug))
+            ?? throw new ServiceError('no_workspace', "There is no workspace {$slug}. {$list}", ['workspaces' => $known]);
     }
 }

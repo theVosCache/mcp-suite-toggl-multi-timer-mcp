@@ -30,6 +30,35 @@ final class Schema
                 )
                 SQL,
             ],
+            2 => [
+                <<<'SQL'
+                CREATE TABLE timers (
+                    id TEXT PRIMARY KEY,
+                    workspace TEXT NOT NULL REFERENCES workspaces (slug),
+                    description TEXT NOT NULL,
+                    project_id INTEGER NULL,
+                    project_name TEXT NULL,
+                    task_id INTEGER NULL,
+                    task_name TEXT NULL,
+                    billable INTEGER NULL,
+                    started_at TEXT NOT NULL,
+                    stopped_at TEXT NULL,
+                    client TEXT NOT NULL,
+                    booking_status TEXT NULL CHECK (booking_status IN ('booked', 'failed')),
+                    booking_target TEXT NULL CHECK (booking_target IN ('toggl', 'local')),
+                    entry_id INTEGER NULL,
+                    toggl_workspace_id INTEGER NULL,
+                    booking_error TEXT NULL,
+                    sync_error TEXT NULL,
+                    booked_at TEXT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                SQL,
+                'CREATE INDEX timers_by_start ON timers (workspace, started_at)',
+                'CREATE INDEX timers_by_stop ON timers (workspace, stopped_at)',
+                'CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+            ],
         ];
     }
 

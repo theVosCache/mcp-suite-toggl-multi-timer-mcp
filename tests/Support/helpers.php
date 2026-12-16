@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Booking\Bookers;
+use App\Database\Database;
+use App\Database\Schema;
+use App\Timers\TimerKeeper;
+use App\Workspaces\Workspaces;
 use TheVosCache\McpSuite\Service\Server\ServiceError;
 
 /**
@@ -18,4 +23,15 @@ function errorOf(callable $call): array
     }
 
     return [];
+}
+
+/**
+ * A timer keeper on a fresh database in the test's home, with its workspaces.
+ */
+function keeper(string $home): TimerKeeper
+{
+    $db = Database::open($home.'/togglmultitimer.sqlite');
+    Schema::migrate($db);
+
+    return new TimerKeeper($db, new Workspaces($db), new Bookers);
 }

@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\TogglMultiTimer;
 use App\Workspaces\Workspace;
+use Carbon\CarbonImmutable;
 use TheVosCache\McpSuite\Common\Support\AtomicFile;
 use TheVosCache\McpSuite\Service\Server\Service;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
@@ -21,7 +22,11 @@ final class TogglMultiTimerService extends ServiceDefinition
     /** What an AI's MCP server may call: never workspace settings or tokens. */
     public const array MCP = [
         'workspace.list',
+        'timer.start', 'timer.log', 'timer.update', 'timer.stop', 'timer.discard', 'timer.list',
     ];
+
+    /** How long the end of the service may wait for bookings in all (decision 15). */
+    public const int END_BOOKING_SECONDS = 10;
 
     public function __construct(private readonly ServiceState $state, private readonly string $version) {}
 
@@ -58,6 +63,7 @@ final class TogglMultiTimerService extends ServiceDefinition
     {
         return [
             new WorkspaceMethods($this->state),
+            new TimerMethods($this->state),
         ];
     }
 
@@ -84,10 +90,37 @@ final class TogglMultiTimerService extends ServiceDefinition
         AtomicFile::ensureDirectory($this->state->home);
         $this->state->db();
         $this->state->log->write('service started (pid '.getmypid().", version {$this->version}).");
+
+        // Every service end stops all timers, so timers still running now were left by a crash (decision 15).
+        $recovered = $this->state->keeper()->recover();
+        if ($recovered !== []) {
+            $this->state->problems[] = 'The service did not end cleanly last time: '.count($recovered).' timer(s) left running were stopped at the last moment it ran ('
+                .implode('; ', array_map(fn (array $closed): string => "{$closed['workspace']} {$closed['id']}: {$closed['outcome']}", $recovered)).').';
+            $this->state->log->write('recovered '.count($recovered).' timer(s) after an unclean end.');
+        }
+        $this->state->keeper()->heartbeat();
+
+        // The closing time of every workspace, and the heartbeat that dates a crash.
+        $service->timers()->every(15.0, function () use ($service): void {
+            $keeper = $this->state->keeper();
+            foreach ($keeper->closeOverdue() as $closed) {
+                $service->emit('timer.changed', ['workspace' => $closed['workspace'], 'id' => $closed['id'], 'what' => 'stopped']);
+                $this->state->log->write("closing time: {$closed['workspace']} {$closed['id']} {$closed['outcome']}.");
+            }
+            $keeper->heartbeat();
+        });
     }
 
+    /**
+     * Before it exits: every running timer of every workspace stops now and is booked, with a time limit for
+     * bookings that need Toggl (decision 15).
+     */
     public function stopping(Service $service): void
     {
+        $deadline = CarbonImmutable::now()->addSeconds(self::END_BOOKING_SECONDS);
+        foreach ($this->state->keeper()->closeEverything($deadline) as $closed) {
+            $this->state->log->write("service end: {$closed['workspace']} {$closed['id']} {$closed['outcome']}.");
+        }
         $this->state->secrets->wipe();
         $this->state->log->write('service stopped.');
     }
