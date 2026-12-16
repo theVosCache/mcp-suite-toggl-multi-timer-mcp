@@ -35,3 +35,12 @@ function keeper(string $home): TimerKeeper
 
     return new TimerKeeper($db, new Workspaces($db), new Bookers);
 }
+
+/** The test home's database, migrated. */
+function db(string $home): Database
+{
+    $db = Database::open($home.'/togglmultitimer.sqlite');
+    Schema::migrate($db);
+
+    return $db;
+}

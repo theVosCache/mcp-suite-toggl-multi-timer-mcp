@@ -16,6 +16,8 @@
         <!-- Tests run as if setup succeeded; the setup tests turn it off. Child processes inherit it. -->
         <env name="TOGGLMULTITIMER_SETUP_EXECUTED" value="true" force="true"/>
         <env name="TOGGLMULTITIMER_TIMEZONE" value="UTC" force="true"/>
+        <!-- Nothing in a test reaches the real Toggl: a test that needs Toggl starts its fake one. -->
+        <env name="TOGGLMULTITIMER_TOGGL_URL" value="http://127.0.0.1:9/api/v9" force="true"/>
     </php>
     <source>
         <include>

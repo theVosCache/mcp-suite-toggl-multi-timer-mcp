@@ -30,6 +30,7 @@ final class AppServiceProvider extends ServiceProvider
                 $home->path,
                 SecretStore::inFolder($home->path, TogglMultiTimer::NAME, TogglMultiTimer::NAME.' workspace:token <slug> --forget'),
                 new ServiceLog($home->in('log', 'togglmultitimer.log')),
+                (string) config('togglmultitimer.toggl_url'),
             );
         });
         $this->app->singleton(ServiceDefinition::class, fn (): TogglMultiTimerService => new TogglMultiTimerService(

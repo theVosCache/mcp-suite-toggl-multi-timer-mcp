@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Tests\Support\FakeToggl;
 use Tests\Support\Processes as Tool;
 
 it('adds, lists, updates and removes workspaces through the service', function (): void {
@@ -38,11 +39,13 @@ it('asks before it removes a workspace', function (): void {
 });
 
 it('sets a token from stdin, never from an argument, and forgets it', function (): void {
-    Tool::cli($this->home, ['workspace:add', 'epartment', '--booking=toggl']);
+    $toggl = new FakeToggl($this->home, ['tgl_secret_value_1234' => 100]);
+    $env = ['TOGGLMULTITIMER_TOGGL_URL' => $toggl->url];
+    Tool::cli($this->home, ['workspace:add', 'epartment', '--booking=toggl'], $env);
 
-    $set = Tool::cli($this->home, ['workspace:token', 'epartment', '--stdin'], [], "tgl_secret_value_1234\n");
-    $list = Tool::cli($this->home, ['workspace:list']);
-    $forget = Tool::cli($this->home, ['workspace:token', 'epartment', '--forget']);
+    $set = Tool::cli($this->home, ['workspace:token', 'epartment', '--stdin'], $env, "tgl_secret_value_1234\n");
+    $list = Tool::cli($this->home, ['workspace:list'], $env);
+    $forget = Tool::cli($this->home, ['workspace:token', 'epartment', '--forget'], $env);
 
     expect($set->getExitCode())->toBe(0, $set->getErrorOutput())
         ->and($set->getOutput().$list->getOutput())->not->toContain('tgl_secret_value_1234')

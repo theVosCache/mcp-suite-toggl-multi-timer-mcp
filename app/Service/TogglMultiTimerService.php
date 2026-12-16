@@ -23,6 +23,7 @@ final class TogglMultiTimerService extends ServiceDefinition
     public const array MCP = [
         'workspace.list',
         'timer.start', 'timer.log', 'timer.update', 'timer.stop', 'timer.discard', 'timer.list',
+        'catalog.search', 'catalog.refresh',
     ];
 
     /** How long the end of the service may wait for bookings in all (decision 15). */
@@ -64,6 +65,7 @@ final class TogglMultiTimerService extends ServiceDefinition
         return [
             new WorkspaceMethods($this->state),
             new TimerMethods($this->state),
+            new CatalogMethods($this->state),
         ];
     }
 

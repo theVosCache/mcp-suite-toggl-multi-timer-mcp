@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Booking\Bookers;
+use App\Booking\TogglBooker;
 use App\Database\Database;
 use App\Database\Schema;
 use App\Support\ServiceLog;
 use App\Timers\TimerKeeper;
+use App\Toggl\CatalogResolver;
+use App\Toggl\HttpTogglClient;
+use App\Toggl\TogglCatalog;
+use App\Toggl\TogglClient;
 use App\Workspaces\Workspace;
 use App\Workspaces\Workspaces;
+use Closure;
 use TheVosCache\McpSuite\Common\Secrets\SecretStore;
 use TheVosCache\McpSuite\Service\Server\Call;
 use TheVosCache\McpSuite\Service\Server\ServiceError;
@@ -30,8 +36,11 @@ final class ServiceState
         public readonly string $home,
         public readonly SecretStore $secrets,
         public readonly ServiceLog $log,
-        public readonly Bookers $bookers = new Bookers,
+        private readonly string $togglUrl = HttpTogglClient::BASE,
     ) {}
+
+    /** @var array<string, array{0: string, 1: TogglClient}> per workspace: what it was made for, and the client */
+    private array $clients = [];
 
     public function databasePath(): string
     {
@@ -55,7 +64,57 @@ final class ServiceState
 
     public function keeper(): TimerKeeper
     {
-        return new TimerKeeper($this->db(), $this->workspaces(), $this->bookers);
+        return new TimerKeeper(
+            $this->db(),
+            $this->workspaces(),
+            new Bookers(new TogglBooker($this->db(), $this->clients())),
+            new CatalogResolver($this->db(), $this->clients()),
+        );
+    }
+
+    /**
+     * Each workspace's Toggl client, with its own token (read from the secret store when it is made) and Toggl
+     * workspace. Kept while the token and settings stay the same, so the quota Toggl reported is remembered.
+     *
+     * @return Closure(Workspace): TogglClient
+     */
+    public function clients(): Closure
+    {
+        return $this->toggl(...);
+    }
+
+    public function toggl(Workspace $workspace): TogglClient
+    {
+        $token = $this->secrets->get($workspace->tokenName());
+        $key = hash('sha256', ($token ?? '').'|'.$workspace->togglWorkspaceId);
+        if (($this->clients[$workspace->slug][0] ?? null) !== $key) {
+            $this->clients[$workspace->slug] = [$key, new HttpTogglClient($token, $workspace->togglWorkspaceId, $this->togglUrl)];
+        }
+        if ($token !== null) {
+            sodium_memzero($token);
+        }
+
+        return $this->clients[$workspace->slug][1];
+    }
+
+    public function togglUrl(): string
+    {
+        return $this->togglUrl;
+    }
+
+    /**
+     * The quota Toggl last reported for a workspace's client (null before it was asked).
+     *
+     * @return array{remaining: string, resets_in: string}|null
+     */
+    public function quotaOf(Workspace $workspace): ?array
+    {
+        return isset($this->clients[$workspace->slug]) ? $this->clients[$workspace->slug][1]->quota() : null;
+    }
+
+    public function catalog(Workspace $workspace): TogglCatalog
+    {
+        return new TogglCatalog($this->db(), $workspace, $this->toggl($workspace));
     }
 
     /** How many timers run in a workspace. */

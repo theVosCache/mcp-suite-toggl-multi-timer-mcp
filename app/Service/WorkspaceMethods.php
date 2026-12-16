@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Toggl\HttpTogglClient;
+use App\Toggl\TogglError;
 use App\Workspaces\Workspace;
 use App\Workspaces\WorkspaceProblem;
 use TheVosCache\McpSuite\Common\Secrets\SecretProblem;
@@ -60,6 +62,7 @@ final readonly class WorkspaceMethods implements Handler
             ...$workspace->toArray(),
             'token_set' => $state->secrets->has($workspace->tokenName()),
             'running' => $state->runningCount($workspace->slug),
+            'quota' => $workspace->booksInToggl() ? $state->quotaOf($workspace) : null,
         ];
     }
 
@@ -112,8 +115,19 @@ final readonly class WorkspaceMethods implements Handler
             throw ServiceError::invalid("Workspace {$workspace->slug} books locally: it has no Toggl token.");
         }
         $token = $call->string('token');
+        // Checked with Toggl first: a token Toggl refuses is not stored.
+        try {
+            $me = (new HttpTogglClient($token, $workspace->togglWorkspaceId, $this->state->togglUrl()))->me();
+        } catch (TogglError $error) {
+            sodium_memzero($token);
+
+            throw new ServiceError('toggl', $error->getMessage());
+        }
         $this->state->secrets->set($workspace->tokenName(), $token);
         sodium_memzero($token);
+        if ($workspace->togglWorkspaceId === null) {
+            $this->state->workspaces()->update($workspace->slug, ['toggl_workspace_id' => $me['default_workspace_id']]);
+        }
         $call->service->emit('workspace.changed', ['slug' => $workspace->slug, 'what' => 'token']);
 
         return ['set' => true];

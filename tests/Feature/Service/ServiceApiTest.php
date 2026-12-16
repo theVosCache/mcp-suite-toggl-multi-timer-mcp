@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use Tests\Support\FakeToggl;
 use Tests\Support\Processes as Tool;
 
-beforeEach(fn () => Tool::serve($this->home));
+beforeEach(function (): void {
+    $this->toggl = new FakeToggl($this->home, ['tgl_secret_value_1234' => 100]);
+    Tool::serve($this->home, ['TOGGLMULTITIMER_TOGGL_URL' => $this->toggl->url]);
+});
 
 it('wants hello first, with its API version and a known client kind', function (): void {
     [$before] = Tool::raw($this->home, [['id' => 1, 'method' => 'status']]);

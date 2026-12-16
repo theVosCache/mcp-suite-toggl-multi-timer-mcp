@@ -59,6 +59,29 @@ final class Schema
                 'CREATE INDEX timers_by_stop ON timers (workspace, stopped_at)',
                 'CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
             ],
+            3 => [
+                'CREATE TABLE toggl_catalogs (workspace TEXT PRIMARY KEY REFERENCES workspaces (slug), fetched_at TEXT NOT NULL)',
+                <<<'SQL'
+                CREATE TABLE toggl_projects (
+                    workspace TEXT NOT NULL REFERENCES workspaces (slug),
+                    id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    billable INTEGER NULL,
+                    tasks_fetched_at TEXT NULL,
+                    PRIMARY KEY (workspace, id)
+                )
+                SQL,
+                <<<'SQL'
+                CREATE TABLE toggl_tasks (
+                    workspace TEXT NOT NULL,
+                    project_id INTEGER NOT NULL,
+                    id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    PRIMARY KEY (workspace, project_id, id),
+                    FOREIGN KEY (workspace, project_id) REFERENCES toggl_projects (workspace, id) ON DELETE CASCADE
+                )
+                SQL,
+            ],
         ];
     }
 
