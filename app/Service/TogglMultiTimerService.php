@@ -8,6 +8,7 @@ use App\TogglMultiTimer;
 use App\Workspaces\Workspace;
 use Carbon\CarbonImmutable;
 use TheVosCache\McpSuite\Common\Support\AtomicFile;
+use TheVosCache\McpSuite\Service\Server\Connection;
 use TheVosCache\McpSuite\Service\Server\Service;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
 
@@ -66,6 +67,7 @@ final class TogglMultiTimerService extends ServiceDefinition
             new WorkspaceMethods($this->state),
             new TimerMethods($this->state),
             new CatalogMethods($this->state),
+            new TuiMethods($this->state),
         ];
     }
 
@@ -125,6 +127,11 @@ final class TogglMultiTimerService extends ServiceDefinition
         }
         $this->state->secrets->wipe();
         $this->state->log->write('service stopped.');
+    }
+
+    public function disconnected(Connection $connection, Service $service): void
+    {
+        (new TuiMethods($this->state))->gone($connection, $service);
     }
 
     public function serveCommand(): array
