@@ -29,6 +29,12 @@ final class Processes
         return dirname(__DIR__, 2).'/togglmultitimer';
     }
 
+    /** A home whose service a test's process may have started: stopped after the test. */
+    public static function track(string $home): void
+    {
+        self::$homes[] = $home;
+    }
+
     public static function socket(string $home): string
     {
         return $home.'/run/togglmultitimer.sock';

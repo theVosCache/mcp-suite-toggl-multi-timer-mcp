@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Mcp\McpSession;
 use App\Service\ServiceState;
 use App\Service\TogglMultiTimerService;
 use App\Setup\TimerSetup;
@@ -33,6 +34,7 @@ final class AppServiceProvider extends ServiceProvider
                 (string) config('togglmultitimer.toggl_url'),
             );
         });
+        $this->app->singleton(McpSession::class);
         $this->app->singleton(ServiceDefinition::class, fn (): TogglMultiTimerService => new TogglMultiTimerService(
             $this->app->make(ServiceState::class),
             (string) config('app.version'),

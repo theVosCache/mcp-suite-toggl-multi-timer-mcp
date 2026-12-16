@@ -14,6 +14,8 @@
         "php": "^8.3",
         "ext-pdo_sqlite": "*",
         "ext-sodium": "*",
+        "illuminate/translation": "^13.48",
+        "illuminate/validation": "^13.48",
         "laravel-zero/foundation": "^13.23",
         "laravel-zero/framework": "^13.0",
         "laravel/mcp": "^1.4",
