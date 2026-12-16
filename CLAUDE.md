@@ -1,0 +1,37 @@
+# CLAUDE.md
+
+## What this is
+TogglMultiTimerMcp (`togglmultitimer`, `thevoscache/mcp-suite-toggl-multi-timer-mcp`): timers in workspaces that run
+side by side, booked into each workspace's own Toggl or locally, with an MCP server, a TUI and a CLI on one service. A
+sub-project of the mcp-suite workspace (`../../`, `theVosCache/mcp-suite-workspace`). Read its design
+`../../docs/plan/timers.md` (the user's decisions) and its build plan `../../docs/build_plan/toggl_multi_timer/`
+(phases, start requirements, validation points; the service API in `service_api_v1.md`) before working here. The
+suite's rules are in `../../docs/code_standards.md` and `../../docs/design_choices.md`.
+
+## Working rules (from the user)
+- Commit and push only when asked. Conventional Commit messages.
+- Short, plain answers. Say what was verified and what was not.
+- No secrets in config files, docs, logs, answers or events. A Toggl token lives only in the secret store and is
+  never returned by any method.
+- The stdout of `togglmultitimer mcp` is the MCP protocol: nothing else is written there.
+- Tests never reach Toggl: a fake `TogglClient`, `Http::fake()` (stray requests are refused), a temporary home per
+  test.
+- Workspaces are isolated: every timer, catalog and booking query takes its workspace.
+
+## Commands
+- `./vendor/bin/pest` and `composer check` (Pint, Larastan level 8, Rector dry-run) must pass before anything is
+  reported as done. CI runs both on PHP 8.3, 8.4 and 8.5.
+- `./vendor/bin/pint` formats; `./vendor/bin/rector` applies Rector's changes (never in CI).
+- `php togglmultitimer build` builds the PHAR; commit `builds/.build-number`.
+- A checkout's `php togglmultitimer setup` writes the checkout's own `.env`; tests run setup in-process.
+
+## Conventions
+- PHP 8.3 to 8.5: `config.platform.php` is 8.3.0; no 8.4-only language features. `declare(strict_types=1)` in every
+  file (a test checks it). Classes are `final` unless they are meant to be extended.
+- `laravel/mcp` is the only MCP library; what it lacks is added on top of it.
+- Shared parts come from the packages (`thevoscache/mcp-suite-common`, `-service`, `-tui`), never copied. Their
+  providers are listed in `config/app.php`.
+- No launchd agent: the first command or MCP call starts the service (`ServiceClient`), and it keeps running.
+- Tests: every test gets its own home (`$this->home`, `TOGGLMULTITIMER_HOME`, under `/tmp` so socket paths stay
+  short); setup counts as done (`phpunit.xml.dist`). Real processes through `Tests\Support\Processes`. Every service
+  API method has a test through a real socket.
