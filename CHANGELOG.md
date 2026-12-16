@@ -5,5 +5,23 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
 ### Added
-- The Laravel Zero app on the mcp-suite packages: home `~/.togglmultitimer`, `setup`, `build`, `self-update`.
+- Workspaces side by side, each with its own Toggl token (checked with Toggl, kept encrypted), Toggl workspace and
+  closing time, or booking locally without Toggl (`workspace:*`).
+- The service (`togglmultitimer serve`): started by the first command or MCP call and kept running, SQLite with
+  numbered schema steps, the service API v1 for the MCP server, the CLI and the timer screen.
+- Timers per workspace with mdvrc's rules: start, log (without running a timer), update, stop, discard, book, tracked
+  time; a local workspace books on stop.
+- Toggl per workspace: projects and tasks cached first, booking on stop, changes of booked timers sent to Toggl,
+  loading a day's entries.
+- Timers stop at each workspace's closing time, when the last timer screen of a workspace closes, and before the
+  service ends; after a crash, at the last moment it ran.
+- The MCP server (`togglmultitimer mcp`): workspace tools first, the timer tools after `workspace_start`
+  (`tools/list_changed`); `skill:show` and `skill:install`.
+- The timer screen (`togglmultitimer tui`).
+- `self-update` stops the service afterwards, which stops and books running timers first.
+
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.0...HEAD
+[0.1.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/releases/tag/0.1.0

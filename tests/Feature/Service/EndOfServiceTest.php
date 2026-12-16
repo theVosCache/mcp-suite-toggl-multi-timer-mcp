@@ -2,18 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Database\Database;
 use Tests\Support\Processes as Tool;
-
-function runningIn(string $home): int
-{
-    return (int) Database::open($home.'/togglmultitimer.sqlite')->value('SELECT COUNT(*) FROM timers WHERE stopped_at IS NULL');
-}
-
-function bookedIn(string $home): int
-{
-    return (int) Database::open($home.'/togglmultitimer.sqlite')->value("SELECT COUNT(*) FROM timers WHERE booking_status = 'booked'");
-}
 
 beforeEach(function (): void {
     $this->service = Tool::serve($this->home);

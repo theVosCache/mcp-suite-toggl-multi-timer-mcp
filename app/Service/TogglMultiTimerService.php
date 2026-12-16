@@ -7,7 +7,9 @@ namespace App\Service;
 use App\TogglMultiTimer;
 use App\Workspaces\Workspace;
 use Carbon\CarbonImmutable;
+use RuntimeException;
 use TheVosCache\McpSuite\Common\Support\AtomicFile;
+use TheVosCache\McpSuite\Service\Client\ServiceClient;
 use TheVosCache\McpSuite\Service\Server\Connection;
 use TheVosCache\McpSuite\Service\Server\Service;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
@@ -19,6 +21,9 @@ use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
 final class TogglMultiTimerService extends ServiceDefinition
 {
     public const int API = 1;
+
+    /** What a Unix socket path may hold (macOS: 104 bytes with the end), as the service package checks. */
+    public const int MAX_SOCKET_PATH = 100;
 
     /** What an AI's MCP server may call: never workspace settings or tokens. */
     public const array MCP = [
@@ -132,6 +137,19 @@ final class TogglMultiTimerService extends ServiceDefinition
     public function disconnected(Connection $connection, Service $service): void
     {
         (new TuiMethods($this->state))->gone($connection, $service);
+    }
+
+    /**
+     * A client of the service; refused with the reason when the socket path is too long to ever work (a deep home),
+     * instead of a service that never answers.
+     */
+    public function client(array $identity, bool $autostart = true): ServiceClient
+    {
+        if (strlen($this->socketPath()) > self::MAX_SOCKET_PATH) {
+            throw new RuntimeException("The socket path is too long for a Unix socket ({$this->socketPath()}): set TOGGLMULTITIMER_HOME to a shorter folder.");
+        }
+
+        return parent::client($identity, $autostart);
     }
 
     public function serveCommand(): array

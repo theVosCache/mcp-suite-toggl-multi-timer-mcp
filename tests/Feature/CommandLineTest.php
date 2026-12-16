@@ -48,3 +48,13 @@ it('has no launchd agent: the first command or MCP call starts the service', fun
         ->and($list->getOutput())->not->toContain('service:install')
         ->and($list->getOutput())->not->toContain('service:uninstall');
 });
+
+it('says the home is too long for the socket, instead of only that the service is not running', function (): void {
+    $long = $this->home.'/'.str_repeat('a-very-long-folder-name/', 4);
+    mkdir($long, 0700, true);
+
+    $status = Processes::cli($long, ['status']);
+
+    expect($status->getExitCode())->toBe(1)
+        ->and($status->getErrorOutput())->toContain('too long for a Unix socket')->toContain('TOGGLMULTITIMER_HOME');
+});

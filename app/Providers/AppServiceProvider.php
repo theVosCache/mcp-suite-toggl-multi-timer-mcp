@@ -10,11 +10,13 @@ use App\Service\TogglMultiTimerService;
 use App\Setup\TimerSetup;
 use App\Support\ServiceLog;
 use App\TogglMultiTimer;
+use App\Update\StopServiceAfterUpdate;
 use Illuminate\Support\ServiceProvider;
 use TheVosCache\McpSuite\Common\Home\HomeFolder;
 use TheVosCache\McpSuite\Common\Secrets\SecretStore;
 use TheVosCache\McpSuite\Common\Setup\SetupDefinition;
 use TheVosCache\McpSuite\Common\Tool;
+use TheVosCache\McpSuite\Common\Update\AfterUpdate;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;
 
 final class AppServiceProvider extends ServiceProvider
@@ -23,6 +25,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->instance(Tool::class, TogglMultiTimer::tool());
         $this->app->bind(SetupDefinition::class, TimerSetup::class);
+        $this->app->bind(AfterUpdate::class, StopServiceAfterUpdate::class);
 
         $this->app->singleton(ServiceState::class, function (): ServiceState {
             $home = $this->app->make(HomeFolder::class);

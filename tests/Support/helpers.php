@@ -44,3 +44,15 @@ function db(string $home): Database
 
     return $db;
 }
+
+/** How many timers run in the test home's database, over every workspace. */
+function runningIn(string $home): int
+{
+    return (int) Database::open($home.'/togglmultitimer.sqlite')->value('SELECT COUNT(*) FROM timers WHERE stopped_at IS NULL');
+}
+
+/** How many timers are booked in the test home's database, over every workspace. */
+function bookedIn(string $home): int
+{
+    return (int) Database::open($home.'/togglmultitimer.sqlite')->value("SELECT COUNT(*) FROM timers WHERE booking_status = 'booked'");
+}
