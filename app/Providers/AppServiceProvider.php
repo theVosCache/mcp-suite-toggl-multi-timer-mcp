@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Mcp\McpSession;
-use App\Service\ServiceState;
-use App\Service\TogglMultiTimerService;
-use App\Setup\TimerSetup;
-use App\Support\ServiceLog;
-use App\TogglMultiTimer;
-use App\Update\StopServiceAfterUpdate;
+use App\TogglMultiTimer\Lifecycle\StopServiceAfterUpdate;
+use App\TogglMultiTimer\Lifecycle\TimerSetup;
+use App\TogglMultiTimer\Mcp\Session\McpSession;
+use App\TogglMultiTimer\Server\Logs\ServiceLog;
+use App\TogglMultiTimer\Server\ServiceState;
+use App\TogglMultiTimer\Server\TogglMultiTimerService;
+use App\TogglMultiTimer\TogglMultiTimer;
 use Illuminate\Support\ServiceProvider;
 use TheVosCache\McpSuite\Common\Home\HomeFolder;
 use TheVosCache\McpSuite\Common\Secrets\SecretStore;

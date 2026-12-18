@@ -25,6 +25,25 @@ suite's rules are in `../../docs/code_standards.md` and `../../docs/design_choic
 - `php togglmultitimer build` builds the PHAR; commit `builds/.build-number`.
 - A checkout's `php togglmultitimer setup` writes the checkout's own `.env`; tests run setup in-process.
 
+## Layout
+Laravel Zero's own folders stay where they are: `app/Commands` (every command), `app/Console`, `app/Providers`. The
+tool's code is under `app/TogglMultiTimer` (user, 2026-12-18, as the gateway's); the tests mirror it
+(`tests/Unit/TogglMultiTimer`, `tests/Feature/TogglMultiTimer`), and the Commands tests, `tests/Support` and the
+strict-types test stay where they are.
+```
+app/TogglMultiTimer/
+  TogglMultiTimer.php  who the tool is (`Tool`), for the packages
+  Server/       the background service (`serve`): its definition and state, API methods (`Methods/`), the SQLite
+                database and schema steps (`Database/`) and its log (`Logs/`)
+  Workspaces/   workspaces and their settings
+  Timers/       the timer rules (`TimerKeeper`), the timers table, tracked time, project resolving
+  Booking/      where a stopped timer is booked: local or Toggl
+  Toggl/        the Toggl client, the project cache per workspace, loading a day
+  Mcp/          `togglmultitimer mcp`: the server, the session (`Session/`) and the tools (`Tools/`)
+  Tui/          `togglmultitimer tui`: screen, data, backend, and the tabs (`Tabs/`)
+  Lifecycle/    hooks into the common package: setup and after-update
+```
+
 ## Conventions
 - PHP 8.3 to 8.5: `config.platform.php` is 8.3.0; no 8.4-only language features. `declare(strict_types=1)` in every
   file (a test checks it). Classes are `final` unless they are meant to be extended.

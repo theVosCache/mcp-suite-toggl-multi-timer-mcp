@@ -5,6 +5,10 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Changed
+- The code is grouped under `app/TogglMultiTimer` (Server, Workspaces, Timers, Booking, Toggl, Mcp, Tui, Lifecycle),
+  as the gateway's; the tests mirror it. No change in behaviour.
+
 ### Fixed
 - `self-update` did not say that it stopped the service (and booked running timers): after the swap its stop call
   can fail on a class of the new PHAR while the service did stop. A socket that goes away now counts as stopped.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
-use App\Tui\ApiBackend;
-use App\Tui\TimerScreen;
+use App\TogglMultiTimer\Tui\ApiBackend;
+use App\TogglMultiTimer\Tui\TimerScreen;
 use Illuminate\Console\Command;
 use TheVosCache\McpSuite\Common\Home\HomeFolder;
 use TheVosCache\McpSuite\Service\Server\ServiceDefinition;

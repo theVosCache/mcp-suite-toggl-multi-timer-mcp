@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
-use App\Mcp\TimerMcpServer;
+use App\TogglMultiTimer\Mcp\TimerMcpServer;
 use Illuminate\Console\Command;
 use Laravel\Mcp\Server\Transport\StdioTransport;
 

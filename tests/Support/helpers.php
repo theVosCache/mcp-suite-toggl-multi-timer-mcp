@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Booking\Bookers;
-use App\Database\Database;
-use App\Database\Schema;
-use App\Timers\TimerKeeper;
-use App\Workspaces\Workspaces;
+use App\TogglMultiTimer\Booking\Bookers;
+use App\TogglMultiTimer\Server\Database\Database;
+use App\TogglMultiTimer\Server\Database\Schema;
+use App\TogglMultiTimer\Timers\TimerKeeper;
+use App\TogglMultiTimer\Workspaces\Workspaces;
 use TheVosCache\McpSuite\Service\Server\ServiceError;
 
 /**

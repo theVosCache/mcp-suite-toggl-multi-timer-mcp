@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Toggl\TogglClient;
-use App\Toggl\TogglError;
+use App\TogglMultiTimer\Toggl\TogglClient;
+use App\TogglMultiTimer\Toggl\TogglError;
 use Carbon\CarbonImmutable;
 
 /**
