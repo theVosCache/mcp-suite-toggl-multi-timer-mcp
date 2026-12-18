@@ -8,6 +8,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 ### Changed
 - The code is grouped under `app/TogglMultiTimer` (Server, Workspaces, Timers, Booking, Toggl, Mcp, Tui, Lifecycle),
   as the gateway's; the tests mirror it. No change in behaviour.
+- Service package 0.1.3 (its `service:install` fix for a built PHAR; togglmultitimer has no launchd agent, so it
+  changes nothing here).
 
 ### Fixed
 - `self-update` did not say that it stopped the service (and booked running timers): after the swap its stop call
