@@ -6,8 +6,8 @@ each other. An AI uses it through the MCP server (`togglmultitimer mcp`), you th
 (`togglmultitimer tui`) and the CLI. One service per user owns the data (SQLite, an encrypted secret store); the first
 command or MCP call starts it and it keeps running.
 
-Part of the mcp-suite. Design and decisions: `docs/plan/timers.md` in the workspace repository; build plan:
-`docs/build_plan/toggl_multi_timer/`.
+Part of the mcp-suite. Design and decisions: `docs/toggl-multi-timer/plan/timers.md` in the workspace repository; build plan:
+`docs/toggl-multi-timer/build_plan/toggl_multi_timer/`.
 
 ## Install
 Download the `togglmultitimer` PHAR from the latest release, put it on your `PATH` (for example

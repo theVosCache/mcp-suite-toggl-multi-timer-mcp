@@ -56,7 +56,7 @@ return [
     ],
 
     // The common package's self-update replaces Laravel Zero's own. No launchd agent: the first command or MCP call
-    // starts the service and it keeps running (decision 14 of docs/plan/timers.md in the workspace).
+    // starts the service and it keeps running (decision 14 of docs/toggl-multi-timer/plan/timers.md in the workspace).
     'remove' => [
         SelfUpdateCommand::class,
         ServiceInstallCommand::class,

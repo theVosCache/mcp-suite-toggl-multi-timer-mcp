@@ -4,7 +4,7 @@
 TogglMultiTimerMcp (`togglmultitimer`, `thevoscache/mcp-suite-toggl-multi-timer-mcp`): timers in workspaces that run
 side by side, booked into each workspace's own Toggl or locally, with an MCP server, a TUI and a CLI on one service. A
 sub-project of the mcp-suite workspace (`../../`, `theVosCache/mcp-suite-workspace`). Read its design
-`../../docs/plan/timers.md` (the user's decisions) and its build plan `../../docs/build_plan/toggl_multi_timer/`
+`../../docs/toggl-multi-timer/plan/timers.md` (the user's decisions) and its build plan `../../docs/toggl-multi-timer/build_plan/toggl_multi_timer/`
 (phases, start requirements, validation points; the service API in `service_api_v1.md`) before working here. The
 suite's rules are in `../../docs/code_standards.md` and `../../docs/design_choices.md`.
 

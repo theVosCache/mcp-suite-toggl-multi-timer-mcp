@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use TheVosCache\McpSuite\Common\Time\LocalTime;
 
 /**
- * How much clock time the timers covered on one local day, each minute counted once (a rule from mdvrc, kept in docs/plan/timers.md).
+ * How much clock time the timers covered on one local day, each minute counted once (a rule from mdvrc, kept in docs/toggl-multi-timer/plan/timers.md).
  * Only shown on the timer screen and in `timers_list`; never sent to Toggl.
  */
 final class TrackedTime
