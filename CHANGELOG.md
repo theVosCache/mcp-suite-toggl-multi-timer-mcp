@@ -5,6 +5,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
 ### Changed
 - The code is grouped under `app/TogglMultiTimer` (Server, Workspaces, Timers, Booking, Toggl, Mcp, Tui, Lifecycle),
   as the gateway's; the tests mirror it. No change in behaviour.
@@ -33,5 +35,6 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The timer screen (`togglmultitimer tui`).
 - `self-update` stops the service afterwards, which stops and books running timers first.
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/releases/tag/0.1.0
