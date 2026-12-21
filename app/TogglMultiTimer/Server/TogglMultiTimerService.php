@@ -50,7 +50,7 @@ final class TogglMultiTimerService extends ServiceDefinition
 
     public function socketPath(): string
     {
-        return $this->state->home.'/run/togglmultitimer.sock';
+        return $this->socketIn($this->state->home, 'togglmultitimer.sock');
     }
 
     public function apiVersion(): int
@@ -166,7 +166,8 @@ final class TogglMultiTimerService extends ServiceDefinition
 
     public function serviceEnvironment(): array
     {
-        return ['TOGGLMULTITIMER_HOME' => $this->state->home];
+        // The service it starts runs as this process does, so both find the same socket.
+        return ['TOGGLMULTITIMER_HOME' => $this->state->home, 'APP_ENV' => (string) app()->environment()];
     }
 
     public function logPath(): string

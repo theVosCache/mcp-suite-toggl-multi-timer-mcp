@@ -60,3 +60,18 @@ it('says the home is too long for the socket, instead of only that the service i
     expect($status->getExitCode())->toBe(1)
         ->and($status->getErrorOutput())->toContain('too long for a Unix socket')->toContain('TOGGLMULTITIMER_HOME');
 });
+
+it('puts the dev build\'s socket in ~/.dev/togglmultitimer/, and a test\'s in its home', function (): void {
+    $user = $this->home.'/u';
+    mkdir($user, 0700);
+    $local = ['APP_ENV' => 'local', 'HOME' => $user];
+
+    $status = Processes::cli($this->home, ['serve:status', '--json'], $local);
+    $socket = $user.'/.dev/togglmultitimer/togglmultitimer.sock';
+
+    expect($status->getExitCode())->toBe(0)
+        ->and(file_exists($socket))->toBeTrue()
+        ->and(file_exists(Processes::socket($this->home)))->toBeFalse()
+        ->and(Processes::cli($this->home, ['serve:stop'], $local)->getExitCode())->toBe(0)
+        ->and(Processes::waitFor(fn (): bool => ! file_exists($socket), 5))->toBeTrue();
+});

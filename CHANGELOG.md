@@ -11,6 +11,9 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
   `activity.list` and the `activity` event.
 
 ### Changed
+- The dev build (a checkout with `APP_ENV=local`) keeps its service socket in `~/.dev/togglmultitimer/` (a worktree:
+  `togglmultitimer-<hash>.sock`), so a deep checkout no longer fails with "the socket path is too long". The PHAR
+  keeps `~/.togglmultitimer/run/` (service package 0.3.0).
 - The timer screen has a tab per workspace, in the order set in Settings and with `●N` when timers run, then
   Settings (the former Workspaces tab). A workspace's tab works as `mdvrc timers`: Running, the day, Selected and
   the AI calls on that workspace. `w` is gone. Closing the screen stops the timers of the workspace whose tab is

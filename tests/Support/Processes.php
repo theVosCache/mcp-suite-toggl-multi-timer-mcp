@@ -24,6 +24,9 @@ final class Processes
     /** Every test process gets this Toggl unless a test gives its fake one: nothing ever reaches the real Toggl. */
     public const array NO_TOGGL = ['TOGGLMULTITIMER_TOGGL_URL' => 'http://127.0.0.1:9/api/v9'];
 
+    /** Every test process runs as `testing`, never as the checkout's `local` (whose socket is in ~/.dev). */
+    public const array TESTING = ['APP_ENV' => 'testing'];
+
     public static function binary(): string
     {
         return dirname(__DIR__, 2).'/togglmultitimer';
@@ -45,7 +48,7 @@ final class Processes
      */
     public static function serve(string $home, array $environment = []): Process
     {
-        $process = new Process([PHP_BINARY, self::binary(), 'serve:start'], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::NO_TOGGL, ...$environment]);
+        $process = new Process([PHP_BINARY, self::binary(), 'serve:start'], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::TESTING, ...self::NO_TOGGL, ...$environment]);
         $process->start();
         self::$started[] = $process;
         self::$homes[] = $home;
@@ -66,7 +69,7 @@ final class Processes
     public static function cli(string $home, array $arguments, array $environment = [], ?string $input = null): Process
     {
         self::$homes[] = $home;
-        $process = new Process([PHP_BINARY, self::binary(), ...$arguments], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::NO_TOGGL, ...$environment], $input, 60);
+        $process = new Process([PHP_BINARY, self::binary(), ...$arguments], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::TESTING, ...self::NO_TOGGL, ...$environment], $input, 60);
         $process->run();
 
         return $process;
@@ -80,7 +83,7 @@ final class Processes
     public static function startCli(string $home, array $arguments): Process
     {
         self::$homes[] = $home;
-        $process = new Process([PHP_BINARY, self::binary(), ...$arguments], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::NO_TOGGL], null, 60);
+        $process = new Process([PHP_BINARY, self::binary(), ...$arguments], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::TESTING, ...self::NO_TOGGL], null, 60);
         $process->start();
         self::$started[] = $process;
 

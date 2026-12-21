@@ -24,6 +24,10 @@ suite's rules are in `../../docs/code_standards.md` and `../../docs/design_choic
 - `./vendor/bin/pint` formats; `./vendor/bin/rector` applies Rector's changes (never in CI).
 - `php togglmultitimer build` builds the PHAR; commit `builds/.build-number`.
 - A checkout's `php togglmultitimer setup` writes the checkout's own `.env`; tests run setup in-process.
+- The dev build is `APP_ENV=local` (in the checkout's `.env`, see `.env.example`): its data stays in
+  `storage/togglmultitimer`, its socket goes in `~/.dev/togglmultitimer/` (a worktree: `togglmultitimer-<hash>.sock`),
+  as the suite decided (`../../docs/plan/socket_paths.md`). Tests run as `testing` (phpunit and every process they
+  start) and keep their temporary home's `run/`.
 
 ## Layout
 Laravel Zero's own folders stay where they are: `app/Commands` (every command), `app/Console`, `app/Providers`. The
