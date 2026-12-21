@@ -54,7 +54,11 @@ jobs:
       - name: Test
         run: ./vendor/bin/pest
 
+      # Without a .env the environment is production, where Laravel Zero has no app:build. The PHAR itself is always
+      # built as production.
       - name: Build the PHAR
+        env:
+          APP_ENV: local
         run: php togglmultitimer build
 
       - name: Check the PHAR
