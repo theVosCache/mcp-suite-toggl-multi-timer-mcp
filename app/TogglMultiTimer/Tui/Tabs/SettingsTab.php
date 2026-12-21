@@ -8,8 +8,8 @@ use PhpTui\Term\KeyCode;
 use TheVosCache\McpSuite\Tui\Form;
 
 /**
- * Settings, the last tab: the local workspaces, each set up as `mdvrc timers` is (its own Toggl token and Toggl
- * workspace, or booking without Toggl), and their order, which is the order of the tabs. The token is typed hidden,
+ * Settings, the last tab: the local workspaces, each set up as `mdvrc timers` is (its own Toggl token, or
+ * booking without Toggl), and their order, which is the order of the tabs. The token is typed hidden,
  * checked with Toggl and never drawn.
  */
 final class SettingsTab extends ListTab
@@ -46,7 +46,7 @@ final class SettingsTab extends ListTab
         return implode("\n", array_filter([
             "Name          {$w['name']}",
             'Booking       '.($w['booking'] === 'toggl' ? 'into Toggl' : 'here, without Toggl'),
-            $w['booking'] === 'toggl' ? 'Toggl         workspace '.($w['toggl_workspace_id'] ?? 'the token\'s default').', token '.($w['token_set'] ? 'set' : 'not set (k sets it)') : null,
+            $w['booking'] === 'toggl' ? 'Toggl         '.($w['token_set'] ? 'token set' : 'token not set (k sets it)') : null,
             'Closing time  '.($w['closing_time'] ?? 'off'),
             "Running       {$w['running']}",
         ], fn (?string $line): bool => $line !== null));
@@ -69,17 +69,15 @@ final class SettingsTab extends ListTab
             'K' => $this->move('up'),
             'J' => $this->move('down'),
             'n' => $this->openForm(
-                (new Form('Add a workspace', 'A slug of lowercase letters, digits and -, such as epartment. Toggl workspace: its id, or empty for the token\'s default.'))
+                (new Form('Add a workspace', 'A slug of lowercase letters, digits and -, such as epartment.'))
                     ->text('slug', 'Slug')
                     ->text('name', 'Name')
                     ->choice('booking', 'Booking', ['toggl' => 'into Toggl', 'local' => 'here, without Toggl'])
-                    ->text('toggl_workspace_id', 'Toggl workspace')
                     ->text('closing_time', 'Closing time', '17:00'),
                 fn (Form $form): bool => $this->change('workspace.add', array_filter([
                     'slug' => trim($form->value('slug')),
                     'name' => trim($form->value('name')),
                     'booking' => $form->value('booking'),
-                    'toggl_workspace_id' => $form->value('booking') === 'toggl' ? trim($form->value('toggl_workspace_id')) : '',
                     'closing_time' => trim($form->value('closing_time')),
                 ], fn (string $value, string $key): bool => $value !== '' || $key === 'closing_time', ARRAY_FILTER_USE_BOTH), 'Added the workspace.'),
             ),
@@ -106,16 +104,12 @@ final class SettingsTab extends ListTab
      */
     private function editForm(array $w): void
     {
-        $form = (new Form("Change {$w['slug']}", 'An empty closing time turns it off; an empty Toggl workspace is the token\'s default.'))
-            ->text('name', 'Name', (string) $w['name']);
-        if ($w['booking'] === 'toggl') {
-            $form->text('toggl_workspace_id', 'Toggl workspace', (string) ($w['toggl_workspace_id'] ?? ''));
-        }
-        $form->text('closing_time', 'Closing time', (string) ($w['closing_time'] ?? ''));
+        $form = (new Form("Change {$w['slug']}", 'An empty closing time turns it off.'))
+            ->text('name', 'Name', (string) $w['name'])
+            ->text('closing_time', 'Closing time', (string) ($w['closing_time'] ?? ''));
         $this->openForm($form, fn (Form $form): bool => $this->change('workspace.update', [
             'slug' => $w['slug'],
             'name' => trim($form->value('name')),
-            ...($form->has('toggl_workspace_id') ? ['toggl_workspace_id' => trim($form->value('toggl_workspace_id'))] : []),
             'closing_time' => trim($form->value('closing_time')),
         ], "Changed {$w['slug']}."));
     }

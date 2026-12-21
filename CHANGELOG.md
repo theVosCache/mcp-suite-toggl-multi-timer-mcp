@@ -14,6 +14,11 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The dev build (a checkout with `APP_ENV=local`) keeps its service socket in `~/.dev/togglmultitimer/` (a worktree:
   `togglmultitimer-<hash>.sock`), so a deep checkout no longer fails with "the socket path is too long". The PHAR
   keeps `~/.togglmultitimer/run/` (service package 0.3.0).
+- A workspace tab's timer list uses the full width: the description and Toggl columns share what is left (the Toggl
+  column what it needs, at most half). In a Toggl workspace a timer takes two lines, its Toggl project, then its
+  task; Selected shows them on two lines too.
+- Settings no longer asks for a Toggl workspace id, as `mdvrc timers`: only the token, and the workspace books into
+  the token's default Toggl workspace (the `--toggl-workspace` option of `workspace:add` stays).
 - The timer screen has a tab per workspace, in the order set in Settings and with `●N` when timers run, then
   Settings (the former Workspaces tab). A workspace's tab works as `mdvrc timers`: Running, the day, Selected and
   the AI calls on that workspace. `w` is gone. Closing the screen stops the timers of the workspace whose tab is

@@ -8,6 +8,8 @@ use App\TogglMultiTimer\Tui\TimerData;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use PhpTui\Term\KeyCode;
+use PhpTui\Tui\Extension\Core\Widget\Buffer\BufferContext;
+use PhpTui\Tui\Extension\Core\Widget\BufferWidget;
 use PhpTui\Tui\Extension\Core\Widget\GridWidget;
 use PhpTui\Tui\Extension\Core\Widget\ParagraphWidget;
 use PhpTui\Tui\Layout\Constraint;
@@ -27,6 +29,9 @@ use TheVosCache\McpSuite\Tui\Theme;
  */
 final class WorkspaceTab extends ListTab
 {
+    /** The fixed columns of a row: marker, id, time, duration. */
+    private const FIXED = 2 + 11 + 13 + 8;
+
     public function __construct(TimerData $data, public readonly string $slug)
     {
         parent::__construct($data);
@@ -49,7 +54,7 @@ final class WorkspaceTab extends ListTab
 
         return GridWidget::default()
             ->direction(Direction::Vertical)
-            ->constraints(Constraint::length(max(1, count($running)) + 2), Constraint::min(5), Constraint::length(8))
+            ->constraints(Constraint::length(max(1, count($running) * $this->rowHeight()) + 2), Constraint::min(5), Constraint::length(8))
             ->widgets(
                 Theme::pane('Running ('.count($running).')', $running === []
                     ? Theme::text('No timer runs. An AI starts one with timer_start, or press n.', Theme::muted())
@@ -215,46 +220,104 @@ final class WorkspaceTab extends ListTab
     }
 
     /**
+     * The rows of timers, drawn at the width they get: the description and Toggl columns share what the fixed
+     * columns leave (the Toggl column what it needs, at most half). In a workspace that books into Toggl a row takes two lines, the Toggl project on the first and
+     * its task on the second. The list scrolls to keep the selected timer in sight.
+     *
      * @param  list<array<string, mixed>>  $timers
      */
     private function rows(array $timers, int $offset): Widget
     {
-        $toggl = $this->data->booksInToggl($this->slug);
-        $lines = [];
-        foreach ($timers as $index => $timer) {
-            $chosen = $index + $offset === $this->selected;
-            $time = $timer['running'] ? self::time($timer['started_at']) : self::time($timer['started_at']).'–'.self::time($timer['stopped_at']);
-            $spans = [
-                Span::styled($chosen ? '> ' : '  ', $chosen ? Theme::highlight() : Style::default()),
-                Span::styled(self::column((string) $timer['id'], 11), Theme::muted()),
-                Span::fromString(self::column($time, 13)),
-                Span::styled(self::column((string) $timer['duration'], 8), $timer['running'] ? Theme::notice() : Theme::accent()),
-                Span::styled(self::column((string) $timer['description'], 40), $chosen ? Theme::highlight() : Style::default()),
-            ];
-            if ($toggl) {
-                $spans[] = $this->togglSpan($timer);
-            }
-            if (! $timer['running']) {
-                $spans[] = Span::styled(' '.self::booking($timer['booking']), self::bookingStyle($timer['booking']));
-            }
-            $lines[] = Line::fromSpans(...$spans);
-        }
+        return BufferWidget::new(function (BufferContext $context) use ($timers, $offset): void {
+            $toggl = $this->data->booksInToggl($this->slug);
+            $height = $this->rowHeight();
+            $booking = max(0, ...array_map(fn (array $timer): int => $timer['running'] ? 0 : mb_strwidth(self::booking($timer['booking'])) + 1, $timers));
+            $free = max(20, $context->area->width - self::FIXED - $booking);
+            // The Toggl column takes what its longest project or task needs, at most half; the description the rest.
+            $project = $toggl ? max(12, min(intdiv($free, 2), max(0, ...array_map(self::togglWidth(...), $timers)) + 1)) : 0;
+            $description = $free - $project;
 
-        return ParagraphWidget::fromLines(...$lines);
+            $fits = max(1, intdiv($context->area->height, $height));
+            $first = max(0, min($this->selected - $offset, count($timers) - 1) - $fits + 1);
+
+            $lines = [];
+            foreach (array_slice($timers, $first, $fits, true) as $index => $timer) {
+                $chosen = $index + $offset === $this->selected;
+                $time = $timer['running'] ? self::time($timer['started_at']) : self::time($timer['started_at']).'–'.self::time($timer['stopped_at']);
+                $spans = [
+                    Span::styled($chosen ? '> ' : '  ', $chosen ? Theme::highlight() : Style::default()),
+                    Span::styled(self::column((string) $timer['id'], 11), Theme::muted()),
+                    Span::fromString(self::column($time, 13)),
+                    Span::styled(self::column((string) $timer['duration'], 8), $timer['running'] ? Theme::notice() : Theme::accent()),
+                    Span::styled(self::column((string) $timer['description'], $description), $chosen ? Theme::highlight() : Style::default()),
+                ];
+                if ($toggl) {
+                    $spans[] = $this->projectSpan($timer, $project);
+                }
+                if (! $timer['running']) {
+                    $spans[] = Span::styled(self::booking($timer['booking']), self::bookingStyle($timer['booking']));
+                }
+                $lines[] = Line::fromSpans(...$spans);
+                if ($toggl) {
+                    $lines[] = Line::fromSpans(
+                        Span::fromString(str_repeat(' ', self::FIXED + $description)),
+                        $this->taskSpan($timer, $project),
+                    );
+                }
+            }
+
+            $context->draw(ParagraphWidget::fromLines(...$lines));
+        });
     }
 
     /**
      * @param  array<string, mixed>  $timer
      */
-    private function togglSpan(array $timer): Span
+    private static function togglWidth(array $timer): int
     {
         if (($timer['project'] ?? null) === null) {
-            return Span::styled(self::column('no Toggl project', 28), Theme::notice());
+            return mb_strwidth('no Toggl project');
         }
 
-        $text = ($timer['project']['name'] ?? (string) ($timer['project']['id'] ?? '?')).' › '.(($timer['task'] ?? null) === null ? 'no task' : ($timer['task']['name'] ?? (string) ($timer['task']['id'] ?? '?')));
+        return max(
+            mb_strwidth((string) ($timer['project']['name'] ?? $timer['project']['id'] ?? '?')),
+            mb_strwidth('› '.(($timer['task'] ?? null) === null ? 'no task' : ($timer['task']['name'] ?? $timer['task']['id'] ?? '?'))),
+        );
+    }
 
-        return Span::styled(self::column($text, 28), ($timer['task'] ?? null) === null ? Theme::notice() : Style::default());
+    /**
+     * A row's lines: two when the workspace books into Toggl (project, then task), else one.
+     */
+    private function rowHeight(): int
+    {
+        return $this->data->booksInToggl($this->slug) ? 2 : 1;
+    }
+
+    /**
+     * @param  array<string, mixed>  $timer
+     */
+    private function projectSpan(array $timer, int $width): Span
+    {
+        if (($timer['project'] ?? null) === null) {
+            return Span::styled(self::column('no Toggl project', $width), Theme::notice());
+        }
+
+        return Span::fromString(self::column((string) ($timer['project']['name'] ?? $timer['project']['id'] ?? '?'), $width));
+    }
+
+    /**
+     * @param  array<string, mixed>  $timer
+     */
+    private function taskSpan(array $timer, int $width): Span
+    {
+        if (($timer['project'] ?? null) === null) {
+            return Span::fromString('');
+        }
+        if (($timer['task'] ?? null) === null) {
+            return Span::styled(self::column('› no task', $width), Theme::notice());
+        }
+
+        return Span::fromString(self::column('› '.($timer['task']['name'] ?? $timer['task']['id'] ?? '?'), $width));
     }
 
     private function dayTitle(): string
@@ -283,8 +346,8 @@ final class WorkspaceTab extends ListTab
         if ($this->data->booksInToggl($this->slug)) {
             $toggl = ($timer['project'] ?? null) === null
                 ? 'No Toggl project or task: it is booked once it has both.'
-                : 'Toggl: '.($timer['project']['name'] ?? '?').' ('.($timer['project']['id'] ?? 'no id').') › '
-                    .(($timer['task'] ?? null) === null ? 'no task' : ($timer['task']['name'] ?? '?').' ('.($timer['task']['id'] ?? 'no id').')');
+                : 'Toggl project: '.($timer['project']['name'] ?? '?').' ('.($timer['project']['id'] ?? 'no id').")\n"
+                    .'Toggl task:    '.(($timer['task'] ?? null) === null ? 'none yet' : ($timer['task']['name'] ?? '?').' ('.($timer['task']['id'] ?? 'no id').')');
         }
 
         return implode("\n", array_filter([

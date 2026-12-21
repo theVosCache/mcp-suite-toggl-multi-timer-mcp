@@ -46,7 +46,10 @@ function submit(TabbedViewer $viewer): void
 }
 
 beforeEach(function (): void {
-    $this->toggl = new FakeToggl($this->home, ['tgl_token_value_1234' => 100]);
+    $this->toggl = new FakeToggl($this->home, ['tgl_token_value_1234' => 100],
+        ['100' => [['id' => 1, 'name' => 'Retail Flowers & Plants / FLW - Algemeen']]],
+        ['1' => [['id' => 11, 'name' => 'Support (Support - ESA 80)']]],
+    );
     Tool::serve($this->home, ['TOGGLMULTITIMER_TOGGL_URL' => $this->toggl->url]);
     $cli = Tool::client($this->home);
     $cli->call('workspace.add', ['slug' => 'private', 'name' => 'Private', 'booking' => 'local', 'closing_time' => '']);
@@ -71,6 +74,23 @@ it('fits a terminal about 80 wide', function (): void {
     $viewer = TimerScreen::viewer(timerData($this->home, 'private'));
 
     expect(screenUntil($viewer, 'Writing', 80))->toContain('Writing');
+});
+
+it('gives the description and Toggl columns the full width, with the Toggl project and task on two lines', function (): void {
+    $cli = Tool::client($this->home);
+    $cli->call('workspace.token.set', ['slug' => 'epartment', 'token' => 'tgl_token_value_1234']);
+    $description = 'Mattech - MAT-291 - Gewenste orderstatussen bij het afronden van een bestelling';
+    Tool::client($this->home, 'mcp')->call('timer.start', ['workspace' => 'epartment', 'description' => $description, 'project' => 'Retail Flowers', 'task' => 'Support']);
+    $viewer = TimerScreen::viewer(timerData($this->home, 'epartment'));
+
+    $wide = explode("\n", screenUntil($viewer, 'ESA 80)', 220));
+    $row = array_key_first(array_filter($wide, fn (string $line): bool => str_contains($line, $description)));
+
+    expect($row)->not->toBeNull()
+        ->and($wide[$row])->toContain('Retail Flowers & Plants / FLW - Algemeen')->not->toContain('›')
+        ->and($wide[$row + 1])->toContain('› Support (Support - ESA 80)')
+        ->and(mb_strpos($wide[$row + 1], '›'))->toBe(mb_strpos($wide[$row], 'Retail'))
+        ->and(screenUntil($viewer, 'Mattech', 100))->not->toContain($description);
 });
 
 it('opens on the workspace it is given, and on Settings when there is none', function (): void {
@@ -205,6 +225,22 @@ it('sets a token typed hidden, and never draws it', function (): void {
 
     expect($typing)->not->toContain('tgl_token_value_1234')
         ->and($text)->toContain('token set')->not->toContain('tgl_token_value_1234');
+});
+
+it('asks no Toggl workspace id when adding or changing a workspace, as mdvrc timers', function (): void {
+    $viewer = TimerScreen::viewer(timerData($this->home, 'private'));
+    Keys::press($viewer, KeyCode::BackTab);
+    screenUntil($viewer, 'epartment');
+    Keys::press($viewer, KeyCode::Down);
+
+    Keys::type($viewer, 'e');
+    $edit = Render::text($viewer->build(), 120, 30);
+    Keys::press($viewer, KeyCode::Esc);
+    Keys::type($viewer, 'n');
+    $add = Render::text($viewer->build(), 120, 30);
+
+    expect($edit)->toContain('Change epartment')->not->toContain('Toggl workspace')
+        ->and($add)->toContain('Add a workspace')->not->toContain('Toggl workspace');
 });
 
 it('loads again when the minute changes, and not before', function (): void {

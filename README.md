@@ -50,7 +50,7 @@ work in that workspace only. `togglmultitimer skill:install` installs the skill 
 then **Settings**. A workspace's tab works as `mdvrc timers`: its running timers on top, one day below with the
 day's total, booked and tracked time, the selected timer and the AI calls on that workspace. Keys: `n` new, `s` stop,
 `e` edit, `b` book, `B` book the day, `d` discard, `[` `]` day, `t` today, `r` refresh Toggl, `R` load the day from
-Toggl, Tab and Shift+Tab between tabs, Esc twice to quit. Settings: add, edit (name, Toggl workspace, closing time),
+Toggl, Tab and Shift+Tab between tabs, Esc twice to quit. Settings: add, edit (name, closing time),
 `k` the Toggl token (typed hidden), `d` remove, Shift+Up/Down or `K`/`J` move a workspace (the tab order).
 Closing the screen stops and books the timers of the workspace whose tab is open (unless another screen has it open);
 timers of other workspaces keep running. Closed on Settings, it stops none.
