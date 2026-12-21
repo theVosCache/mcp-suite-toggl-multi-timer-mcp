@@ -63,11 +63,11 @@ jobs:
           ./builds/togglmultitimer --version | tee /dev/stderr | grep -qF "togglmultitimer ${VERSION}"
           # A fresh home: everything but setup, build and help refuses until setup ran.
           export HOME="$(mktemp -d)"
-          refused="$(./builds/togglmultitimer status 2>&1 || true)"
+          refused="$(./builds/togglmultitimer serve:status 2>&1 || true)"
           grep -q 'not set up yet' <<< "${refused}"
           ./builds/togglmultitimer setup --timezone=UTC --no-interaction
-          ./builds/togglmultitimer status
-          ./builds/togglmultitimer stop
+          ./builds/togglmultitimer serve:status
+          ./builds/togglmultitimer serve:stop
 
       - name: Keep the PHAR (manual runs)
         if: github.ref_type != 'tag'
