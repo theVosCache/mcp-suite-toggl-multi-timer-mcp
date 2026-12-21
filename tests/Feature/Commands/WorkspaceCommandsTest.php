@@ -57,7 +57,7 @@ it('shows the status of every workspace', function (): void {
     Tool::cli($this->home, ['workspace:add', 'epartment', '--booking=toggl']);
     Tool::cli($this->home, ['workspace:add', 'private', '--booking=local']);
 
-    $status = Tool::cli($this->home, ['status']);
+    $status = Tool::cli($this->home, ['serve:status']);
 
     expect($status->getOutput())->toContain('epartment: 0 running (Toggl, no token yet)')
         ->and($status->getOutput())->toContain('private: 0 running (local)');

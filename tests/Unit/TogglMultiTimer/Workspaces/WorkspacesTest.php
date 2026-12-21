@@ -81,3 +81,51 @@ it('marks a removed workspace and keeps its row; adding the slug again brings it
         ->and(fn () => $workspaces->get('private'))->toThrow(WorkspaceProblem::class, 'There is no workspace private.')
         ->and($workspaces->add(['slug' => 'private', 'name' => 'Again', 'booking' => 'local'])->name)->toBe('Again');
 });
+
+it('keeps the workspaces in the order they were added, new ones last', function (): void {
+    $workspaces = workspaces($this->home);
+    foreach (['zeta', 'alpha', 'mid'] as $slug) {
+        $workspaces->add(['slug' => $slug, 'booking' => 'local']);
+    }
+
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['zeta', 'alpha', 'mid']);
+});
+
+it('moves a workspace up and down past its neighbour, and not past the ends', function (): void {
+    $workspaces = workspaces($this->home);
+    foreach (['one', 'two', 'three'] as $slug) {
+        $workspaces->add(['slug' => $slug, 'booking' => 'local']);
+    }
+
+    $workspaces->move('three', 'up');
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['one', 'three', 'two']);
+
+    $workspaces->move('one', 'down');
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['three', 'one', 'two']);
+
+    $workspaces->move('three', 'up');
+    $workspaces->move('two', 'down');
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['three', 'one', 'two']);
+});
+
+it('skips removed workspaces when it moves, and puts a workspace added again last', function (): void {
+    $workspaces = workspaces($this->home);
+    foreach (['one', 'two', 'three'] as $slug) {
+        $workspaces->add(['slug' => $slug, 'booking' => 'local']);
+    }
+    $workspaces->remove('two');
+
+    $workspaces->move('three', 'up');
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['three', 'one']);
+
+    $workspaces->add(['slug' => 'two', 'booking' => 'local']);
+    expect(array_map(fn ($w) => $w->slug, $workspaces->all()))->toBe(['three', 'one', 'two']);
+});
+
+it('refuses a direction that is not up or down, and a workspace it does not know', function (): void {
+    $workspaces = workspaces($this->home);
+    $workspaces->add(['slug' => 'one', 'booking' => 'local']);
+
+    expect(fn () => $workspaces->move('one', 'left'))->toThrow(WorkspaceProblem::class, 'up or down')
+        ->and(fn () => $workspaces->move('nope', 'up'))->toThrow(WorkspaceProblem::class);
+});

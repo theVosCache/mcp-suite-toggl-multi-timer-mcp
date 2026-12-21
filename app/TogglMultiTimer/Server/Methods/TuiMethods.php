@@ -12,9 +12,10 @@ use TheVosCache\McpSuite\Service\Server\Service;
 use TheVosCache\McpSuite\Service\Server\ServiceError;
 
 /**
- * The timer screens (decision 9): a screen says which workspace it shows (tui.show). When the last screen that shows
- * a workspace leaves (tui.leave) or goes away without leaving (a killed terminal), that workspace's running timers
- * stop and are booked. Other workspaces' timers keep running; switching workspace in a screen stops nothing.
+ * The timer screens (decision 9, as the user set it on 2026-12-21): a screen says which workspace's tab is open
+ * (tui.show, on every tab switch; without a workspace on Settings). When the last screen that has a workspace open
+ * leaves (tui.leave) or goes away without leaving (a killed terminal), that workspace's running timers stop and are
+ * booked. Other workspaces' timers keep running; switching tabs stops nothing.
  */
 final readonly class TuiMethods implements Handler
 {
@@ -51,6 +52,11 @@ final readonly class TuiMethods implements Handler
      */
     private function show(Call $call): array
     {
+        if (($call->params['workspace'] ?? null) === null) {
+            unset($call->connection->attributes[self::SHOWS]);
+
+            return ['showing' => null];
+        }
         $workspace = $this->state->workspaceOf($call);
         $call->connection->attributes[self::SHOWS] = $workspace->slug;
 

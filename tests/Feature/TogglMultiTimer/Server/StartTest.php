@@ -6,8 +6,8 @@ use Symfony\Component\Process\Process;
 use Tests\Support\Processes as Tool;
 
 it('starts exactly one service when two commands find none at the same moment', function (): void {
-    $first = Tool::startCli($this->home, ['status', '--json']);
-    $second = Tool::startCli($this->home, ['status', '--json']);
+    $first = Tool::startCli($this->home, ['serve:status', '--json']);
+    $second = Tool::startCli($this->home, ['serve:status', '--json']);
     $first->wait();
     $second->wait();
 

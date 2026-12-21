@@ -6,7 +6,7 @@ namespace App\Commands;
 
 final class StatusCommand extends ToolCommand
 {
-    protected $signature = 'status {--json : The status as JSON}';
+    protected $signature = 'serve:status {--json : The status as JSON}';
 
     protected $description = 'Show the service: version, workspaces and their running timers';
 

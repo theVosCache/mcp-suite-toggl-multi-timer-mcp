@@ -43,8 +43,10 @@ it('sets up without asking when the options are given', function (): void {
 it('has no launchd agent: the first command or MCP call starts the service', function (): void {
     $list = Processes::cli($this->home, ['list']);
 
-    expect($list->getOutput())->toContain('serve')
-        ->and($list->getOutput())->toContain('stop')
+    expect($list->getOutput())->toContain('serve:start')
+        ->and($list->getOutput())->toContain('serve:stop')
+        ->and($list->getOutput())->toContain('serve:status')
+        ->and($list->getOutput())->not->toMatch('/^\s+(serve|stop|status)\s/m')
         ->and($list->getOutput())->not->toContain('service:install')
         ->and($list->getOutput())->not->toContain('service:uninstall');
 });
@@ -53,7 +55,7 @@ it('says the home is too long for the socket, instead of only that the service i
     $long = $this->home.'/'.str_repeat('a-very-long-folder-name/', 4);
     mkdir($long, 0700, true);
 
-    $status = Processes::cli($long, ['status']);
+    $status = Processes::cli($long, ['serve:status']);
 
     expect($status->getExitCode())->toBe(1)
         ->and($status->getErrorOutput())->toContain('too long for a Unix socket')->toContain('TOGGLMULTITIMER_HOME');

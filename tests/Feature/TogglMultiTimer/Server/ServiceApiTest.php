@@ -126,7 +126,7 @@ it('keeps running after its clients went away, until it is stopped', function ()
 
     expect(Tool::client($this->home)->call('status')['pid'])->toBe($pid);
 
-    $stop = Tool::cli($this->home, ['stop']);
+    $stop = Tool::cli($this->home, ['serve:stop']);
 
     expect($stop->getExitCode())->toBe(0)
         ->and(file_exists(Tool::socket($this->home)))->toBeFalse();

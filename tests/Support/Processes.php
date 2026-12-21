@@ -45,7 +45,7 @@ final class Processes
      */
     public static function serve(string $home, array $environment = []): Process
     {
-        $process = new Process([PHP_BINARY, self::binary(), 'serve'], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::NO_TOGGL, ...$environment]);
+        $process = new Process([PHP_BINARY, self::binary(), 'serve:start'], null, ['TOGGLMULTITIMER_HOME' => $home, ...self::NO_TOGGL, ...$environment]);
         $process->start();
         self::$started[] = $process;
         self::$homes[] = $home;

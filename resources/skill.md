@@ -34,7 +34,7 @@ Workspaces are isolated: a session works in one at a time.
 ## Rules
 - Never stop, change or discard a timer the user did not name.
 - Times are the user's local time; HH:MM means today, never in the future.
-- Timers stop at the workspace's closing time, when the user's timer screen for that workspace closes, and when the
+- Timers stop at the workspace's closing time, when the user's timer screen closes with that workspace's tab open, and when the
   service ends.
 - Never set up workspaces or Toggl tokens: the user does that with `togglmultitimer workspace:add` and
   `togglmultitimer workspace:token`.

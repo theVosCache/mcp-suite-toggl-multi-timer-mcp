@@ -14,9 +14,9 @@ use TheVosCache\McpSuite\Tui\TimingLog;
 
 final class TuiCommand extends Command
 {
-    protected $signature = 'tui {workspace? : The workspace to show first}';
+    protected $signature = 'tui {workspace? : The workspace whose tab opens first}';
 
-    protected $description = 'The timer screen: one workspace\'s timers, and the workspaces. Closing it stops the shown workspace\'s timers';
+    protected $description = 'The timer screen: a tab per workspace, and Settings. Closing it stops the timers of the workspace whose tab is open';
 
     public function handle(ServiceDefinition $definition, HomeFolder $home): int
     {
@@ -32,14 +32,15 @@ final class TuiCommand extends Command
         $data->start();
         TimerScreen::viewer($data, TimingLog::fromEnvironment())->run(new TerminalRunner);
 
-        // Closing the screen stops the shown workspace's timers, unless another screen still shows it (decision 9).
+        // Closing the screen stops the timers of the workspace whose tab is open, unless another screen has it open
+        // (decision 9, as set on 2026-12-21).
         // A screen that dies without this (a closed terminal) is noticed by the service, which does the same.
         $left = $data->leave();
         foreach ($left['closed'] ?? [] as $closed) {
             $this->line("{$closed['id']} {$closed['description']}: {$closed['outcome']}");
         }
         if (($left['still_shown'] ?? false) === true) {
-            $this->line("Another timer screen still shows {$data->workspace}: its timers keep running.");
+            $this->line("Another timer screen has {$data->workspace} open: its timers keep running.");
         }
 
         return self::SUCCESS;

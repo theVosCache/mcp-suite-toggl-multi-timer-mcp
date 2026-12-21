@@ -5,6 +5,21 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Added
+- The order of the workspaces: `workspace.move` (Settings: Shift+Up/Down or `K`/`J`); `workspace.list` follows it.
+- AI activity per workspace: the service keeps the last 50 MCP calls of each workspace in memory (no arguments),
+  `activity.list` and the `activity` event.
+
+### Changed
+- The timer screen has a tab per workspace, in the order set in Settings and with `●N` when timers run, then
+  Settings (the former Workspaces tab). A workspace's tab works as `mdvrc timers`: Running, the day, Selected and
+  the AI calls on that workspace. `w` is gone. Closing the screen stops the timers of the workspace whose tab is
+  open; on Settings it stops none.
+- The service commands are grouped, as the suite decided: `serve` is now `serve:start`, `stop` is now
+  `serve:stop` and `status` is now `serve:status` (service package 0.2.0). Scripts that call the old names need the
+  new ones; a client starts the service with `serve:start` by itself.
+- TUI package 0.3.0.
+
 ## [0.1.1] - 2026-12-19
 
 ### Changed

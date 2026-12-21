@@ -72,3 +72,27 @@ it('moves a screen to another workspace without stopping the first one\'s timers
 
     expect(runningOf($this->home, 'private'))->toBe(1);
 });
+
+it('stops the timers of the workspace open when the screen leaves, after switching tabs', function (): void {
+    $tui = Tool::client($this->home, 'tui');
+    $tui->call('tui.show', ['workspace' => 'private']);
+    $tui->call('tui.show', ['workspace' => 'other']);
+
+    $left = $tui->call('tui.leave');
+
+    expect($left['closed'])->toHaveCount(1)
+        ->and(runningOf($this->home, 'other'))->toBe(0)
+        ->and(runningOf($this->home, 'private'))->toBe(1);
+});
+
+it('stops nothing when the screen leaves on Settings (no workspace open)', function (): void {
+    $tui = Tool::client($this->home, 'tui');
+    $tui->call('tui.show', ['workspace' => 'private']);
+    $tui->call('tui.show', []);
+
+    $left = $tui->call('tui.leave');
+
+    expect($left['closed'])->toBe([])
+        ->and(runningOf($this->home, 'private'))->toBe(1)
+        ->and(runningOf($this->home, 'other'))->toBe(1);
+});

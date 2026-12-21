@@ -36,7 +36,7 @@ it('stops the timers a crash left running at the last heartbeat, and says so in 
     expect(runningIn($this->home))->toBe(2);
 
     // As a user would: the next command finds a stale socket and starts the service.
-    $process = Tool::cli($this->home, ['status', '--json']);
+    $process = Tool::cli($this->home, ['serve:status', '--json']);
     $status = json_decode($process->getOutput(), true);
 
     expect(runningIn($this->home))->toBe(0)

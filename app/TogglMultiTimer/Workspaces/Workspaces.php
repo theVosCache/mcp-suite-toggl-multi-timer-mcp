@@ -7,8 +7,8 @@ namespace App\TogglMultiTimer\Workspaces;
 use App\TogglMultiTimer\Server\Database\Database;
 
 /**
- * The workspaces table: add, update, remove (marked removed, the row and everything of it kept) and read. Every
- * setting is checked here.
+ * The workspaces table: add, update, move, remove (marked removed, the row and everything of it kept) and read.
+ * Every setting is checked here. The workspaces are kept in the user's order (`position`); a new one goes last.
  */
 final readonly class Workspaces
 {
@@ -17,11 +17,11 @@ final readonly class Workspaces
     public function __construct(private Database $db) {}
 
     /**
-     * @return list<Workspace> the workspaces that are not removed, by slug
+     * @return list<Workspace> the workspaces that are not removed, in the user's order
      */
     public function all(): array
     {
-        return array_map(Workspace::fromRow(...), $this->db->rows('SELECT * FROM workspaces WHERE removed_at IS NULL ORDER BY slug'));
+        return array_map(Workspace::fromRow(...), $this->db->rows('SELECT * FROM workspaces WHERE removed_at IS NULL ORDER BY position, slug'));
     }
 
     public function find(string $slug): ?Workspace
@@ -54,12 +54,12 @@ final readonly class Workspaces
         $now = gmdate('Y-m-d\TH:i:s\Z');
         // A removed workspace of the same slug comes back with the new settings (its rows were kept).
         $this->db->run(
-            'INSERT INTO workspaces (slug, name, booking, toggl_workspace_id, closing_time, removed_at, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, NULL, ?, ?)
+            'INSERT INTO workspaces (slug, name, booking, toggl_workspace_id, closing_time, position, removed_at, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)
              ON CONFLICT (slug) DO UPDATE SET name = excluded.name, booking = excluded.booking,
                 toggl_workspace_id = excluded.toggl_workspace_id, closing_time = excluded.closing_time,
-                removed_at = NULL, updated_at = excluded.updated_at',
-            [$workspace->slug, $workspace->name, $workspace->booking, $workspace->togglWorkspaceId, $workspace->closingTime, $now, $now],
+                position = excluded.position, removed_at = NULL, updated_at = excluded.updated_at',
+            [$workspace->slug, $workspace->name, $workspace->booking, $workspace->togglWorkspaceId, $workspace->closingTime, $this->lastPosition() + 1, $now, $now],
         );
 
         return $workspace;
@@ -88,10 +88,38 @@ final readonly class Workspaces
         return $workspace;
     }
 
+    /**
+     * Swaps a workspace with its neighbour above or below (removed ones skipped); at an end nothing moves.
+     */
+    public function move(string $slug, mixed $direction): void
+    {
+        throw_unless(in_array($direction, ['up', 'down'], true), WorkspaceProblem::class, 'A workspace moves up or down.');
+        $this->get($slug);
+        $order = array_map(fn (Workspace $workspace): string => $workspace->slug, $this->all());
+        $at = (int) array_search($slug, $order, true);
+        $to = $direction === 'up' ? $at - 1 : $at + 1;
+        if ($to < 0 || $to >= count($order)) {
+            return;
+        }
+        [$order[$at], $order[$to]] = [$order[$to], $order[$at]];
+        $this->db->transaction(function () use ($order): void {
+            foreach ($order as $position => $each) {
+                $this->db->run('UPDATE workspaces SET position = ? WHERE slug = ?', [$position + 1, $each]);
+            }
+        });
+    }
+
     public function remove(string $slug): void
     {
         $this->get($slug);
         $this->db->run('UPDATE workspaces SET removed_at = ? WHERE slug = ?', [gmdate('Y-m-d\TH:i:s\Z'), $slug]);
+    }
+
+    private function lastPosition(): int
+    {
+        $last = $this->db->value('SELECT MAX(position) FROM workspaces WHERE removed_at IS NULL');
+
+        return is_int($last) ? $last : 0;
     }
 
     private function slug(mixed $value): string

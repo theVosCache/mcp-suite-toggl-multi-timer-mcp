@@ -32,12 +32,17 @@ final class ServiceState
     /** @var list<string> problems found at start, shown in status */
     public array $problems = [];
 
+    /** The AI calls per workspace, for the timer screen. */
+    public readonly Activity $activity;
+
     public function __construct(
         public readonly string $home,
         public readonly SecretStore $secrets,
         public readonly ServiceLog $log,
         private readonly string $togglUrl = HttpTogglClient::BASE,
-    ) {}
+    ) {
+        $this->activity = new Activity;
+    }
 
     /** @var array<string, array{0: string, 1: TogglClient}> per workspace: what it was made for, and the client */
     private array $clients = [];

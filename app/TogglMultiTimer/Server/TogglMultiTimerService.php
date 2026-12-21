@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\TogglMultiTimer\Server;
 
+use App\TogglMultiTimer\Server\Methods\ActivityMethods;
 use App\TogglMultiTimer\Server\Methods\CatalogMethods;
+use App\TogglMultiTimer\Server\Methods\RecordsActivity;
 use App\TogglMultiTimer\Server\Methods\TimerMethods;
 use App\TogglMultiTimer\Server\Methods\TuiMethods;
 use App\TogglMultiTimer\Server\Methods\WorkspaceMethods;
@@ -73,10 +75,11 @@ final class TogglMultiTimerService extends ServiceDefinition
     public function handlers(): array
     {
         return [
-            new WorkspaceMethods($this->state),
-            new TimerMethods($this->state),
-            new CatalogMethods($this->state),
+            new RecordsActivity(new WorkspaceMethods($this->state), $this->state),
+            new RecordsActivity(new TimerMethods($this->state), $this->state),
+            new RecordsActivity(new CatalogMethods($this->state), $this->state),
             new TuiMethods($this->state),
+            new ActivityMethods($this->state),
         ];
     }
 
@@ -158,7 +161,7 @@ final class TogglMultiTimerService extends ServiceDefinition
 
     public function serveCommand(): array
     {
-        return [...TogglMultiTimer::command(), 'serve'];
+        return [...TogglMultiTimer::command(), 'serve:start'];
     }
 
     public function serviceEnvironment(): array

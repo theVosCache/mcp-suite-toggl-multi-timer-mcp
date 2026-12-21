@@ -45,6 +45,6 @@ final class TimerSetup implements SetupDefinition
      */
     public function allowedBeforeSetup(): array
     {
-        return ['serve', 'stop'];
+        return ['serve:start', 'serve:stop'];
     }
 }

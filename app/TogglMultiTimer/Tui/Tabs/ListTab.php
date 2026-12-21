@@ -9,6 +9,7 @@ use Closure;
 use PhpTui\Term\Event\CharKeyEvent;
 use PhpTui\Term\Event\CodedKeyEvent;
 use PhpTui\Term\KeyCode;
+use PhpTui\Term\KeyModifiers;
 use PhpTui\Tui\Extension\Core\Widget\GridWidget;
 use PhpTui\Tui\Extension\Core\Widget\ParagraphWidget;
 use PhpTui\Tui\Layout\Constraint;
@@ -22,8 +23,9 @@ use TheVosCache\McpSuite\Tui\Theme;
 use TheVosCache\McpSuite\Tui\TickResult;
 
 /**
- * A tab with a list on the left and the chosen item on the right, plus what most tabs need: a form (its error
- * shown under it, the form stays open), and a question before anything that removes something. Meant to be extended.
+ * A tab with a list on the left and the chosen item on the right (main(), which a tab may draw otherwise), plus what
+ * most tabs need: Up/Down choosing an item, a form (its error shown under it, the form stays open), and a question
+ * before anything that removes something. Meant to be extended.
  */
 abstract class ListTab implements Tab
 {
@@ -69,6 +71,9 @@ abstract class ListTab implements Tab
 
     /** A coded key (arrows other than up and down) that is not for the list itself. */
     protected function codedKey(KeyCode $code): void {}
+
+    /** Shift with Up or Down: nothing, unless the tab moves items. */
+    protected function shiftedKey(KeyCode $code): void {}
 
     /**
      * @param  Closure(Form): bool  $onSubmit  returns true when the form may close
@@ -134,6 +139,11 @@ abstract class ListTab implements Tab
 
             return;
         }
+        if ($event instanceof CodedKeyEvent && ($event->modifiers & KeyModifiers::SHIFT) !== 0 && in_array($event->code, [KeyCode::Up, KeyCode::Down], true)) {
+            $this->shiftedKey($event->code);
+
+            return;
+        }
         if ($event instanceof CodedKeyEvent) {
             match ($event->code) {
                 KeyCode::Up => $this->selected = max(0, $this->selected - 1),
@@ -157,6 +167,18 @@ abstract class ListTab implements Tab
                 ->widgets($this->form->build(), Theme::pane('Service', Theme::text($this->formError, Theme::danger())));
         }
 
+        $main = $this->main();
+
+        return $this->question === null
+            ? $main
+            : Theme::overlay($main, $this->question['title'], $this->question['text']."\n\n".Theme::confirmButtons($this->answer, $this->question['label']));
+    }
+
+    /**
+     * The tab without its form or question: the list and the chosen item.
+     */
+    protected function main(): Widget
+    {
         $items = $this->items();
         $this->selected = min($this->selected, max(0, count($items) - 1));
         $lines = $items === []
@@ -165,17 +187,13 @@ abstract class ListTab implements Tab
                 ? Line::fromSpan(Span::styled('> '.$item, Theme::highlight()))
                 : Line::fromString('  '.$item), $items, array_keys($items));
 
-        $main = GridWidget::default()
+        return GridWidget::default()
             ->direction(Direction::Horizontal)
             ->constraints(Constraint::percentage(45), Constraint::percentage(55))
             ->widgets(
                 Theme::pane($this->listTitle(), ParagraphWidget::fromLines(...$lines)),
                 Theme::pane($this->detailTitle(), Theme::text($items === [] ? '' : $this->detail())),
             );
-
-        return $this->question === null
-            ? $main
-            : Theme::overlay($main, $this->question['title'], $this->question['text']."\n\n".Theme::confirmButtons($this->answer, $this->question['label']));
     }
 
     public function isEditing(): bool

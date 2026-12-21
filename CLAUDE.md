@@ -33,14 +33,14 @@ strict-types test stay where they are.
 ```
 app/TogglMultiTimer/
   TogglMultiTimer.php  who the tool is (`Tool`), for the packages
-  Server/       the background service (`serve`): its definition and state, API methods (`Methods/`), the SQLite
+  Server/       the background service (`serve:start`): its definition and state, API methods (`Methods/`), the SQLite
                 database and schema steps (`Database/`) and its log (`Logs/`)
   Workspaces/   workspaces and their settings
   Timers/       the timer rules (`TimerKeeper`), the timers table, tracked time, project resolving
   Booking/      where a stopped timer is booked: local or Toggl
   Toggl/        the Toggl client, the project cache per workspace, loading a day
   Mcp/          `togglmultitimer mcp`: the server, the session (`Session/`) and the tools (`Tools/`)
-  Tui/          `togglmultitimer tui`: screen, data, backend, and the tabs (`Tabs/`)
+  Tui/          `togglmultitimer tui`: screen, data, backend, and the tabs (`Tabs/`: a tab per workspace, Settings)
   Lifecycle/    hooks into the common package: setup and after-update
 ```
 

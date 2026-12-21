@@ -46,17 +46,20 @@ A session first sees `workspaces_list` and `workspace_start`; after `workspace_s
 work in that workspace only. `togglmultitimer skill:install` installs the skill that explains them to Claude Code.
 
 ## The timer screen
-`togglmultitimer tui [workspace]`: the running timers of one workspace on top, one day below, with the day's total,
-booked and tracked time. Keys: `w` workspace, `n` new, `s` stop, `e` edit, `b` book, `B` book the day, `d` discard,
-`[` `]` day, `t` today, `r` refresh Toggl, `R` load the day from Toggl, Tab to the workspaces, Esc twice to quit.
-Closing the screen stops and books the shown workspace's timers (unless another screen still shows it); timers of
-other workspaces keep running.
+`togglmultitimer tui [workspace]`: a tab per workspace, in the order set in Settings (with `●N` when N timers run),
+then **Settings**. A workspace's tab works as `mdvrc timers`: its running timers on top, one day below with the
+day's total, booked and tracked time, the selected timer and the AI calls on that workspace. Keys: `n` new, `s` stop,
+`e` edit, `b` book, `B` book the day, `d` discard, `[` `]` day, `t` today, `r` refresh Toggl, `R` load the day from
+Toggl, Tab and Shift+Tab between tabs, Esc twice to quit. Settings: add, edit (name, Toggl workspace, closing time),
+`k` the Toggl token (typed hidden), `d` remove, Shift+Up/Down or `K`/`J` move a workspace (the tab order).
+Closing the screen stops and books the timers of the workspace whose tab is open (unless another screen has it open);
+timers of other workspaces keep running. Closed on Settings, it stops none.
 
 ## When timers stop
-At the workspace's closing time, when the last timer screen of that workspace closes, and whenever the service ends
-(`togglmultitimer stop`, `self-update`, logout or shutdown): it stops and books every running timer first. After a
+At the workspace's closing time, when the last timer screen that has that workspace's tab open closes, and whenever the service ends
+(`togglmultitimer serve:stop`, `self-update`, logout or shutdown): it stops and books every running timer first. After a
 crash, the next start stops what was left at the last minute the service ran.
 
 ## Commands
-`setup`, `status`, `workspace:add|update|remove|list|token`, `timer:start|stop|list`, `catalog:search|refresh`,
-`tui`, `mcp`, `serve`, `stop`, `skill:show|install`, `self-update`, `build`.
+`setup`, `serve:start|stop|status`, `workspace:add|update|remove|list|token`, `timer:start|stop|list`, `catalog:search|refresh`,
+`tui`, `mcp`, `skill:show|install`, `self-update`, `build`.

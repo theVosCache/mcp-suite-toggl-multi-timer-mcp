@@ -82,6 +82,18 @@ final class Schema
                 )
                 SQL,
             ],
+            // The order of the workspaces, set by the user in the timer screen's Settings; existing ones in the
+            // order they were added.
+            4 => [
+                'ALTER TABLE workspaces ADD COLUMN position INTEGER NOT NULL DEFAULT 0',
+                <<<'SQL'
+                UPDATE workspaces SET position = (
+                    SELECT COUNT(*) FROM workspaces AS earlier
+                    WHERE earlier.created_at < workspaces.created_at
+                       OR (earlier.created_at = workspaces.created_at AND earlier.slug <= workspaces.slug)
+                )
+                SQL,
+            ],
         ];
     }
 
