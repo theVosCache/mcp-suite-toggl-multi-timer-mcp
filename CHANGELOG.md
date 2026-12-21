@@ -5,6 +5,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 - The order of the workspaces: `workspace.move` (Settings: Shift+Up/Down or `K`/`J`); `workspace.list` follows it.
 - AI activity per workspace: the service keeps the last 50 MCP calls of each workspace in memory (no arguments),
@@ -58,6 +60,7 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The timer screen (`togglmultitimer tui`).
 - `self-update` stops the service afterwards, which stops and books running timers first.
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.1...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/releases/tag/0.1.0
