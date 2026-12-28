@@ -17,3 +17,10 @@ it('starts exactly one service when two commands find none at the same moment', 
         ->and($pids[0])->not->toBeNull()
         ->and($pids[0])->toBe($pids[1]);
 });
+
+it('gives the service a session of its own, so closing the terminal of the command that started it does not stop it', function (): void {
+    $pid = json_decode(Tool::cli($this->home, ['serve:status', '--json'])->getOutput(), true)['pid'];
+
+    expect(posix_getsid($pid))->toBe($pid)
+        ->and(posix_getsid($pid))->not->toBe(posix_getsid(0));
+});
