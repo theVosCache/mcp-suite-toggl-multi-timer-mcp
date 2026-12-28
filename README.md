@@ -47,8 +47,9 @@ work in that workspace only. `togglmultitimer skill:install` installs the skill 
 
 ## The timer screen
 `togglmultitimer tui [workspace]`: a tab per workspace, in the order set in Settings (with `●N` when N timers run),
-then **Settings**. A workspace's tab works as `mdvrc timers`: its running timers on top, one day below with the
-day's total, booked and tracked time, the selected timer and the AI calls on that workspace. Keys: `n` new, `s` stop,
+then **Settings**. A workspace's tab works as `mdvrc timers`: its running timers on top, one day's stopped timers
+below (newest first) with the day's total, booked and tracked time, the selected timer and the AI calls on that
+workspace. The selection stays on its timer when the list changes. Keys: `n` new, `s` stop,
 `e` edit, `b` book, `B` book the day, `d` discard, `[` `]` day, `t` today, `r` refresh Toggl, `R` load the day from
 Toggl, Tab and Shift+Tab between tabs, Esc twice to quit. Settings: add, edit (name, closing time),
 `k` the Toggl token (typed hidden), `d` remove, Shift+Up/Down or `K`/`J` move a workspace (the tab order).

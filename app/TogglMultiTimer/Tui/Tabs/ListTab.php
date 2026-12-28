@@ -101,14 +101,23 @@ abstract class ListTab implements Tab
      */
     protected function change(string $method, array $params, string $done): bool
     {
+        return $this->send($method, $params, $done) !== null;
+    }
+
+    /**
+     * As change(), with the service's answer; null (and the error under the form) when it refused the change.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>|null
+     */
+    protected function send(string $method, array $params, string $done): ?array
+    {
         $answer = $this->data->act($method, $params, $done);
         if ($answer === null) {
             $this->formError = (string) $this->data->message->text();
-
-            return false;
         }
 
-        return true;
+        return $answer;
     }
 
     public function handle(object $event): void

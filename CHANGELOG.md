@@ -5,6 +5,12 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Changed
+- A workspace tab lists the day's stopped timers newest first (they were oldest first). `timer.list`, the MCP tool
+  `timers_list` and the CLI keep their order.
+- The selection on a workspace tab stays on its timer when the list changes (a timer starts, stops, is loaded from
+  Toggl or gets another start); it used to stay on the row. A timer you start with `n` is selected.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

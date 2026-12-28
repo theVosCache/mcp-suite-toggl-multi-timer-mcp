@@ -261,3 +261,21 @@ it('says it needs a terminal', function (): void {
     expect($tui->getExitCode())->toBe(1)
         ->and($tui->getErrorOutput().$tui->getOutput())->toContain('interactive terminal');
 });
+
+it('lists a day\'s stopped timers newest first, while the service keeps giving them oldest first', function (): void {
+    $yesterday = CarbonImmutable::now('UTC')->subDay()->format('Y-m-d');
+    $cli = Tool::client($this->home);
+    foreach (['Middle' => '10:00', 'Late' => '14:00', 'Early' => '08:00'] as $description => $start) {
+        $cli->call('timer.log', ['workspace' => 'private', 'description' => $description, 'start' => "{$yesterday} {$start}", 'end' => "{$yesterday} ".substr($start, 0, 2).':30']);
+    }
+    $viewer = TimerScreen::viewer(timerData($this->home, 'private'));
+    screenUntil($viewer, 'Writing');
+
+    Keys::press($viewer, KeyCode::Left);
+    $text = screenUntil($viewer, 'Early');
+
+    expect(strpos($text, 'Writing'))->toBeLessThan(strpos($text, 'Late'))
+        ->and(strpos($text, 'Late'))->toBeLessThan(strpos($text, 'Middle'))
+        ->and(strpos($text, 'Middle'))->toBeLessThan(strpos($text, 'Early'))
+        ->and(array_column($cli->call('timer.list', ['workspace' => 'private', 'date' => $yesterday])['stopped'], 'description'))->toBe(['Early', 'Middle', 'Late']);
+});

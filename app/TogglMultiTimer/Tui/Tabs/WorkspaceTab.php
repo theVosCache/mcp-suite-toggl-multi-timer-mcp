@@ -23,14 +23,21 @@ use TheVosCache\McpSuite\Tui\Form;
 use TheVosCache\McpSuite\Tui\Theme;
 
 /**
- * One workspace's tab, as `mdvrc timers`: its running timers on top, one day's stopped timers below (today unless
- * another day was picked) with the day's totals in the title, the selected timer and the AI calls on this workspace
- * at the bottom. Every change goes through the service.
+ * One workspace's tab, as `mdvrc timers`: its running timers on top, one day's stopped timers below, newest first
+ * (today unless another day was picked) with the day's totals in the title, the selected timer and the AI calls on
+ * this workspace at the bottom. The selection stays on its timer when the list changes. Every change goes through the
+ * service.
  */
 final class WorkspaceTab extends ListTab
 {
     /** The fixed columns of a row: marker, id, time, duration. */
     private const FIXED = 2 + 11 + 13 + 8;
+
+    /** The id of the selected timer; the list's `$selected` is only the row it is on now. */
+    private ?string $chosen = null;
+
+    /** The data's version when the timer was chosen: one just started is in the list only after the next load. */
+    private int $chosenAt = -1;
 
     public function __construct(TimerData $data, public readonly string $slug)
     {
@@ -46,11 +53,21 @@ final class WorkspaceTab extends ListTab
         return (string) ($workspace['name'] ?? $this->slug).($running > 0 ? " ●{$running}" : '');
     }
 
+    public function handle(object $event): void
+    {
+        $this->followChosen();
+        $row = $this->selected;
+        parent::handle($event);
+        if ($this->selected !== $row) {
+            $this->choose($this->timer()['id'] ?? null);
+        }
+    }
+
     protected function main(): Widget
     {
+        $this->followChosen();
         $running = $this->running();
         $stopped = $this->stopped();
-        $this->selected = min($this->selected, max(0, count($running) + count($stopped) - 1));
 
         return GridWidget::default()
             ->direction(Direction::Vertical)
@@ -138,7 +155,15 @@ final class WorkspaceTab extends ListTab
         if ($this->data->booksInToggl($this->slug)) {
             $form->text('project', 'Toggl project')->text('task', 'Toggl task');
         }
-        $this->openForm($form, fn (Form $form): bool => $this->change('timer.start', $this->values($form, ['workspace' => $workspace]), 'Started a timer.'));
+        $this->openForm($form, function (Form $form) use ($workspace): bool {
+            $answer = $this->send('timer.start', $this->values($form, ['workspace' => $workspace]), 'Started a timer.');
+            if ($answer === null) {
+                return false;
+            }
+            $this->choose($answer['timer']['id'] ?? null);
+
+            return true;
+        });
     }
 
     /**
@@ -410,11 +435,14 @@ final class WorkspaceTab extends ListTab
     }
 
     /**
+     * The day's stopped timers, newest first. The service gives them oldest first (by start, then id), and so do the
+     * MCP tool and the CLI; only the screen turns them around.
+     *
      * @return list<array<string, mixed>>
      */
     private function stopped(): array
     {
-        return $this->part('stopped');
+        return array_reverse($this->part('stopped'));
     }
 
     /**
@@ -435,8 +463,33 @@ final class WorkspaceTab extends ListTab
         return $timers;
     }
 
+    private function choose(?string $id): void
+    {
+        $this->chosen = $id;
+        $this->chosenAt = $this->data->version;
+    }
+
     /**
-     * Running first, then the day's stopped ones: the order Up/Down walks.
+     * Puts the selection on the row its timer is on now: rows move when a timer starts, stops, is loaded from Toggl or
+     * gets another start. When the timer is gone (discarded, another day), the one that took its row is chosen.
+     */
+    private function followChosen(): void
+    {
+        $timers = $this->timers();
+        $row = $this->chosen === null ? false : array_search($this->chosen, array_column($timers, 'id'), true);
+        if ($row !== false) {
+            $this->selected = $row;
+
+            return;
+        }
+        $this->selected = min($this->selected, max(0, count($timers) - 1));
+        if ($this->chosen === null || $this->chosenAt !== $this->data->version) {
+            $this->choose($this->timer()['id'] ?? null);
+        }
+    }
+
+    /**
+     * Running first, then the day's stopped ones, newest first: the order Up/Down walks.
      *
      * @return list<array<string, mixed>>
      */
