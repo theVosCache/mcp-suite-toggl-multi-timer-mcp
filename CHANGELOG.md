@@ -5,6 +5,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-28
+
 ### Changed
 - `self-update` goes through the `gh` CLI first when it is installed and logged in: GitHub then allows 5,000 requests an
   hour instead of 60 per internet address. Without `gh` or a login it works as before, and when that limit is reached it
@@ -85,7 +87,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The timer screen (`togglmultitimer tui`).
 - `self-update` stops the service afterwards, which stops and books running timers first.
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.1...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.2...HEAD
+[0.2.2]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.0...0.1.1
