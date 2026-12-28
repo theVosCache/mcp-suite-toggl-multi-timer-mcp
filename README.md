@@ -17,7 +17,9 @@ Download the `togglmultitimer` PHAR from the latest release, put it on your `PAT
 togglmultitimer setup
 ```
 
-Updates: `togglmultitimer self-update` (it stops the service, which stops and books running timers first).
+Updates: `togglmultitimer self-update`, through the `gh` CLI when it is installed and logged in. Run
+`togglmultitimer serve:stop` first when timers run: it stops and books them. Without it the old service can end uncleanly,
+and its timers are stopped and booked at the next start.
 
 ## Workspaces
 ```bash

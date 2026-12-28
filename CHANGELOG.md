@@ -5,6 +5,22 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Changed
+- `self-update` goes through the `gh` CLI first when it is installed and logged in: GitHub then allows 5,000 requests an
+  hour instead of 60 per internet address. Without `gh` or a login it works as before, and when that limit is reached it
+  says until when (common package 0.4.0). The update to this version still runs the old updater.
+- TUI package 0.5.0; nothing changes on the screen.
+
+### Fixed
+- The service keeps running when you close the terminal it was started from, also with the timer screen open there; it
+  stopped before, and with it the timers of every workspace. Closing the screen still stops the timers of the workspace
+  whose tab is open (service package 0.4.1).
+
+### Good to know
+- Run `togglmultitimer serve:stop` before `self-update` when timers run: it stops and books them. Without it the old
+  service can end uncleanly during the update. The next start then stops and books those timers at the last moment the
+  service noted, at most about a minute early.
+
 ## [0.2.1] - 2026-12-28
 
 ### Changed
