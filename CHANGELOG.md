@@ -16,10 +16,11 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
   stopped before, and with it the timers of every workspace. Closing the screen still stops the timers of the workspace
   whose tab is open (service package 0.4.1).
 
-### Good to know
-- Run `togglmultitimer serve:stop` before `self-update` when timers run: it stops and books them. Without it the old
-  service can end uncleanly during the update. The next start then stops and books those timers at the last moment the
-  service noted, at most about a minute early.
+### Known problem
+- When the service runs during `self-update`, expect it to end uncleanly, at later updates too, and `self-update` does not
+  say so. Its running timers are stopped and booked at the next start, at the last moment the service noted (at most about a
+  minute early). Run `togglmultitimer serve:stop` before `self-update` to stop and book them cleanly. This was so before
+  this version, and is not fixed yet.
 
 ## [0.2.1] - 2026-12-28
 

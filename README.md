@@ -18,8 +18,8 @@ togglmultitimer setup
 ```
 
 Updates: `togglmultitimer self-update`, through the `gh` CLI when it is installed and logged in. Run
-`togglmultitimer serve:stop` first when timers run: it stops and books them. Without it the old service can end uncleanly,
-and its timers are stopped and booked at the next start.
+`togglmultitimer serve:stop` first when timers run: it stops and books them. Without it the running service ends uncleanly
+and `self-update` does not say so; its timers are stopped and booked at the next start.
 
 ## Workspaces
 ```bash
@@ -60,7 +60,8 @@ timers of other workspaces keep running. Closed on Settings, it stops none.
 
 ## When timers stop
 At the workspace's closing time, when the last timer screen that has that workspace's tab open closes, and whenever the service ends
-(`togglmultitimer serve:stop`, `self-update`, logout or shutdown): it stops and books every running timer first. After a
+(`togglmultitimer serve:stop`, logout or shutdown): it stops and books every running timer first. `self-update` ends it
+uncleanly for now (see Installing). After a
 crash, the next start stops what was left at the last minute the service ran.
 
 ## Commands
