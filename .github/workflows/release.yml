@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # As in tests.yml: the own runners, by the repository variable CI_RUNNER.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,8 +49,11 @@ jobs:
           ini-values: phar.readonly=0
           coverage: none
 
+      # Not from the cache that the runner keeps between jobs: a release holds only what was downloaded for it.
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
+        env:
+          COMPOSER_CACHE_DIR: /tmp/composer-release
 
       - name: Test
         run: ./vendor/bin/pest
