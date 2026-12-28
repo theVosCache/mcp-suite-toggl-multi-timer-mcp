@@ -61,7 +61,7 @@ timers of other workspaces keep running. Closed on Settings, it stops none.
 ## When timers stop
 At the workspace's closing time, when the last timer screen that has that workspace's tab open closes, and whenever the service ends
 (`togglmultitimer serve:stop`, logout or shutdown): it stops and books every running timer first. `self-update` ends it
-uncleanly for now (see Installing). After a
+uncleanly for now (see Install). After a
 crash, the next start stops what was left at the last minute the service ran.
 
 ## Commands
