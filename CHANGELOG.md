@@ -5,6 +5,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-29
+
 ### Changed
 - Versions are plain, without a build number: `togglmultitimer --version` shows `0.2.3`, and a local build `0.2.4-dev`.
   An installed version with a build number updates as before (common package 0.5.0).
@@ -91,7 +93,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The timer screen (`togglmultitimer tui`).
 - `self-update` stops the service afterwards, which stops and books running timers first.
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.2...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.3...HEAD
+[0.2.3]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.1.1...0.2.0
