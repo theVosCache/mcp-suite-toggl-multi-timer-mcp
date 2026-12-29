@@ -67,3 +67,7 @@ crash, the next start stops what was left at the last minute the service ran.
 ## Commands
 `setup`, `serve:start|stop|status`, `workspace:add|update|remove|list|token`, `timer:start|stop|list`, `catalog:search|refresh`,
 `tui`, `mcp`, `skill:show|install`, `self-update`, `build`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

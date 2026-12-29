@@ -5,6 +5,9 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Changed
+- The license is MIT, see `LICENSE`. It was `proprietary`.
+
 ## [0.2.3] - 2026-12-29
 
 ### Changed
