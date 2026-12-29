@@ -5,6 +5,10 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Changed
+- Versions are plain, without a build number: `togglmultitimer --version` shows `0.2.3`, and a local build `0.2.4-dev`.
+  An installed version with a build number updates as before (common package 0.5.0).
+
 ## [0.2.2] - 2026-12-28
 
 ### Changed

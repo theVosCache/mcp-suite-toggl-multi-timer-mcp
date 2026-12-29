@@ -22,7 +22,8 @@ suite's rules are in `../../docs/code_standards.md` and `../../docs/design_choic
 - `./vendor/bin/pest` and `composer check` (Pint, Larastan level 8, Rector dry-run) must pass before anything is
   reported as done. CI runs both on PHP 8.3, 8.4 and 8.5.
 - `./vendor/bin/pint` formats; `./vendor/bin/rector` applies Rector's changes (never in CI).
-- `php togglmultitimer build` builds the PHAR; commit `builds/.build-number`.
+- `php togglmultitimer build` builds the PHAR: `X.Y.Z` on a clean checkout of that version tag, otherwise the next
+  patch as `X.Y.Z-dev`.
 - A checkout's `php togglmultitimer setup` writes the checkout's own `.env`; tests run setup in-process.
 - The dev build is `APP_ENV=local` (in the checkout's `.env`, see `.env.example`): its data stays in
   `storage/togglmultitimer`, its socket goes in `~/.dev/togglmultitimer/` (a worktree: `togglmultitimer-<hash>.sock`),
