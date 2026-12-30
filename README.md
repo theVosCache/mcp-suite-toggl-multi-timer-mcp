@@ -17,9 +17,26 @@ Download the `togglmultitimer` PHAR from the latest release, put it on your `PAT
 togglmultitimer setup
 ```
 
-Updates: `togglmultitimer self-update`, through the `gh` CLI when it is installed and logged in. Run
-`togglmultitimer serve:stop` first when timers run: it stops and books them. Without it the running service ends uncleanly
-and `self-update` does not say so; its timers are stopped and booked at the next start.
+Updates: `togglmultitimer self-update`, through the `gh` CLI when it is installed and logged in. It stops the running
+service, which stops and books the running timers first, and says so. The next command or MCP call starts the new version.
+
+The service also stops itself, in the same way, within about 4 seconds after its file is removed or replaced. To put a
+file in place yourself (a download or a local build), use `mv`, not `cp` over the old one: after a `cp` the service may
+not be able to stop and book its timers.
+
+### With Homebrew
+**Not available yet.** `togglmultitimer` will be a cask in the tap `theVosCache/homebrew-tap`. Homebrew then does the
+updates (`brew upgrade --cask togglmultitimer`), and `self-update` only says so. An upgrade or uninstall stops the service
+first, which stops and books the running timers.
+
+To move from a file of your own, such as `~/.bin/togglmultitimer`:
+
+1. Stop the service: `togglmultitimer serve:stop`. This stops and books the running timers.
+2. Remove the old file, or it may stay the first one on your `PATH`: `rm ~/.bin/togglmultitimer`.
+3. Install the cask.
+4. Where an AI client has the full path of the old file, change it to `togglmultitimer`. Then restart your AI sessions.
+
+Your workspaces, timers and tokens stay: they are in `~/.togglmultitimer`. There is no launchd agent to install again.
 
 ## Workspaces
 ```bash
@@ -60,9 +77,12 @@ timers of other workspaces keep running. Closed on Settings, it stops none.
 
 ## When timers stop
 At the workspace's closing time, when the last timer screen that has that workspace's tab open closes, and whenever the service ends
-(`togglmultitimer serve:stop`, logout or shutdown): it stops and books every running timer first. `self-update` ends it
-uncleanly for now (see Install). After a
-crash, the next start stops what was left at the last minute the service ran.
+(`togglmultitimer serve:stop`, `self-update`, its file removed or replaced, logout or shutdown): it stops and books every
+running timer first. After a crash, the next start stops what was left at the last minute the service ran.
+
+When the service ends, it starts no new booking after 10 seconds. When Toggl does not answer, the timers are stopped all
+the same, but not booked, and the end takes longer (about 20 seconds in a test): book them later in the timer screen (`b`,
+or `B` for the day). `serve:stop` waits until the service is gone, at most a minute, and fails when it still runs.
 
 ## Commands
 `setup`, `serve:start|stop|status`, `workspace:add|update|remove|list|token`, `timer:start|stop|list`, `catalog:search|refresh`,

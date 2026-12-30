@@ -23,6 +23,8 @@ final class StopServiceAfterUpdate implements AfterUpdate
 
     private int $running = 0;
 
+    private float $timeout = 0.0;
+
     private string $socketPath = '';
 
     public function __construct(private readonly ServiceDefinition $definition) {}
@@ -30,6 +32,7 @@ final class StopServiceAfterUpdate implements AfterUpdate
     public function prepare(): void
     {
         $this->socketPath = $this->definition->socketPath();
+        $this->timeout = $this->definition->stopTimeout();
         // Loaded now: after the swap, only classes that are already loaded may be used.
         class_exists(Sleep::class);
         if (! file_exists($this->socketPath)) {
@@ -51,7 +54,7 @@ final class StopServiceAfterUpdate implements AfterUpdate
             return;
         }
         try {
-            $this->client->call('service.stop', [], 30.0);
+            $this->client->call('service.stop', [], $this->timeout);
             $this->stopped = true;
         } catch (Throwable) {
             // After the swap the call can fail on a class the new PHAR holds, while the service did stop. The socket
@@ -71,6 +74,6 @@ final class StopServiceAfterUpdate implements AfterUpdate
         }
 
         return 'Stopped the togglmultitimer service; the next command or MCP call starts the new version.'
-            .($this->running === 0 ? '' : " It stopped and booked {$this->running} running timer(s) first.")."\n";
+            .($this->running === 0 ? '' : " It stopped {$this->running} running timer(s) first and booked what it could.")."\n";
     }
 }

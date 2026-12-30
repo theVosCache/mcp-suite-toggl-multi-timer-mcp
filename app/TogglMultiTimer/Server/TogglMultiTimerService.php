@@ -41,6 +41,12 @@ final class TogglMultiTimerService extends ServiceDefinition
     /** How long the end of the service may wait for bookings in all (decision 15). */
     public const int END_BOOKING_SECONDS = 10;
 
+    /**
+     * How long a stop is waited for. The booking that is busy when END_BOOKING_SECONDS pass may still make a few calls to
+     * a Toggl that does not answer (the projects, the default workspace, the entry), of at most 10 seconds each.
+     */
+    public const float STOP_SECONDS = 60.0;
+
     public function __construct(private readonly ServiceState $state, private readonly string $version) {}
 
     public function name(): string
@@ -139,6 +145,11 @@ final class TogglMultiTimerService extends ServiceDefinition
         }
         $this->state->secrets->wipe();
         $this->state->log->write('service stopped.');
+    }
+
+    public function stopTimeout(): float
+    {
+        return self::STOP_SECONDS;
     }
 
     public function disconnected(Connection $connection, Service $service): void
