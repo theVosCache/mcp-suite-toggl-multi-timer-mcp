@@ -5,6 +5,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 - Ready for Homebrew (the cask itself is not available yet): in a cask, `self-update` changes nothing and names the
   `brew` command (common package 0.6.0).
@@ -112,7 +114,8 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 - The timer screen (`togglmultitimer tui`).
 - `self-update` stops the service afterwards, which stops and books running timers first.
 
-[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.3...HEAD
+[Unreleased]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.3...0.3.0
 [0.2.3]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/theVosCache/mcp-suite-toggl-multi-timer-mcp/compare/0.2.0...0.2.1
