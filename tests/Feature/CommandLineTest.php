@@ -61,6 +61,14 @@ it('says the home is too long for the socket, instead of only that the service i
         ->and($status->getErrorOutput())->toContain('too long for a Unix socket')->toContain('TOGGLMULTITIMER_HOME');
 });
 
+it('stops nothing without a failure when no service runs, also before setup', function (string $setup): void {
+    $stop = Processes::cli($this->home, ['serve:stop'], ['TOGGLMULTITIMER_SETUP_EXECUTED' => $setup]);
+
+    expect($stop->getExitCode())->toBe(0)
+        ->and($stop->getOutput())->toContain('is not running')
+        ->and(file_exists(Processes::socket($this->home)))->toBeFalse();
+})->with(['after setup' => ['true'], 'before setup' => ['false']]);
+
 it('puts the dev build\'s socket in ~/.dev/togglmultitimer/, and a test\'s in its home', function (): void {
     $user = $this->home.'/u';
     mkdir($user, 0700);

@@ -5,6 +5,23 @@ All notable changes to TogglMultiTimerMcp (`togglmultitimer`). The format follow
 
 ## [Unreleased]
 
+### Added
+- Ready for Homebrew (the cask itself is not available yet): in a cask, `self-update` changes nothing and names the
+  `brew` command (common package 0.6.0).
+- The service stops itself, with its running timers stopped and booked, within about 4 seconds after its own file is
+  removed or replaced (service package 0.5.0).
+- The tests run on PHP 8.6 too.
+
+### Changed
+- `serve:stop` waits until the service is gone, at most a minute, and fails when it still runs; it said "Stopped" after 5
+  seconds, whatever happened. It succeeds when nothing runs, and works before `setup`.
+- The release holds the MIT `LICENSE`.
+
+### Fixed
+- `self-update` with a running service ends it cleanly: its timers are stopped and booked, and `self-update` says so. This
+  was the known problem of 0.2.2. The update to this version still runs the old updater, so run
+  `togglmultitimer serve:stop` before that one.
+
 ### Changed
 - The license is MIT, see `LICENSE`. It was `proprietary`.
 
